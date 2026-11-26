@@ -23,8 +23,8 @@ android {
         applicationId = "au.edu.jcu.shiruichen.starlitatlas"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.4.0"
+        versionCode = 5
+        versionName = "0.5.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         // Falls back to NASA's rate-limited public DEMO_KEY when no personal key is configured.
@@ -95,6 +95,7 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+    kspAndroidTest(libs.androidx.room.compiler)
 
     // Networking
     implementation(libs.retrofit.core)

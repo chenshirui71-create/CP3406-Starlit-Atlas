@@ -8,6 +8,10 @@ import retrofit2.http.Query
 interface IssApi {
     @GET("satellites/25544")
     suspend fun position(@Query("units") units: String = "kilometers"): IssPositionDto
+
+    @GET("satellites/25544/positions")
+    suspend fun positions(@Query("timestamps") timestamps: String,
+        @Query("units") units: String = "kilometers"): List<IssPositionDto>
 }
 
 @Serializable

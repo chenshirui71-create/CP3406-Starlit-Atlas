@@ -1,6 +1,9 @@
 package au.edu.jcu.shiruichen.starlitatlas.domain.model
 
+import kotlinx.serialization.Serializable
+
 /** A provider-computed ISS position, not a measurement of the learner's location. */
+@Serializable
 data class IssPosition(
     val latitude: Double,
     val longitude: Double,

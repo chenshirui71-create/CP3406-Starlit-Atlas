@@ -14,6 +14,7 @@ import javax.inject.Singleton
 @Module @InstallIn(SingletonComponent::class)
 object LearningModule {
     @Provides @Singleton fun database(@ApplicationContext context: Context): AtlasDatabase =
-        Room.databaseBuilder(context, AtlasDatabase::class.java, "starlit_learning.db").build()
+        Room.databaseBuilder(context, AtlasDatabase::class.java, "starlit_learning.db")
+            .addMigrations(AtlasDatabase.MIGRATION_1_2).build()
     @Provides @Singleton fun repository(impl: RoomLearningRepository): LearningRepository = impl
 }

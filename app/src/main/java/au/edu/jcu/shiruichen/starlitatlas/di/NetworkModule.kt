@@ -1,6 +1,7 @@
 package au.edu.jcu.shiruichen.starlitatlas.di
 
 import android.os.SystemClock
+import au.edu.jcu.shiruichen.starlitatlas.data.remote.RateLimitedIssApi
 import au.edu.jcu.shiruichen.starlitatlas.data.remote.IssApi
 import au.edu.jcu.shiruichen.starlitatlas.data.remote.NetworkIssRepository
 import au.edu.jcu.shiruichen.starlitatlas.data.repository.IssRepository
@@ -30,13 +31,14 @@ object NetworkModule {
             .callTimeout(15, TimeUnit.SECONDS)
             .retryOnConnectionFailure(false)
             .build()
-        return Retrofit.Builder()
+        val raw = Retrofit.Builder()
             .baseUrl("https://api.wheretheiss.at/v1/")
             .client(client)
             .addConverterFactory(Json { ignoreUnknownKeys = true }
                 .asConverterFactory("application/json".toMediaType()))
             .build()
             .create(IssApi::class.java)
+        return RateLimitedIssApi(raw, MonotonicClock { SystemClock.elapsedRealtime() })
     }
 
     @Provides
