@@ -1,11 +1,13 @@
 package au.edu.jcu.shiruichen.starlitatlas.ui.iss
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -27,6 +29,7 @@ import au.edu.jcu.shiruichen.starlitatlas.domain.model.IssPosition
 import au.edu.jcu.shiruichen.starlitatlas.domain.model.LatitudeRegion
 import au.edu.jcu.shiruichen.starlitatlas.ui.components.ParchmentCard
 import au.edu.jcu.shiruichen.starlitatlas.ui.components.StudyPage
+import au.edu.jcu.shiruichen.starlitatlas.ui.theme.ParchmentInk
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -81,6 +84,11 @@ fun IssContent(
                         OutlinedButton(
                             onClick = { onChoose(region) },
                             enabled = state.choice == null && !state.loading,
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                contentColor = ParchmentInk,
+                                disabledContentColor = ParchmentInk.copy(alpha = 0.7f)
+                            ),
+                            border = BorderStroke(1.dp, ParchmentInk.copy(alpha = 0.6f)),
                             modifier = Modifier.fillMaxWidth()
                         ) { Text(if (state.choice == region) "Your choice: ${region.label}" else region.label) }
                     }

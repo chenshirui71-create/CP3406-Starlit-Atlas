@@ -173,3 +173,8 @@ GitHub Actions now runs the host checks, JVM tests, app build and compilation of
 Compiling device tests does **not** run them on a device. See the latest Actions run for its actual
 result; do not treat the presence of a workflow as a pass. Local manual checks are in
 `docs/PHASE3_START_HERE.md`.
+
+Verified CI checkpoint: commit `ec3d82003265573f1b5ad54545567e42607e264d` passed
+`testDebugUnitTest`, `assembleDebug` and `assembleDebugAndroidTest` on 26 November 2026:
+https://github.com/chenshirui71-create/CP3406-Starlit-Atlas/actions/runs/45779027911
+This verifies compilation and JVM tests, not device interaction or the live provider's availability.

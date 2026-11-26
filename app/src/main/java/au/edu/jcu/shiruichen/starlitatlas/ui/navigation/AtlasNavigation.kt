@@ -72,14 +72,26 @@ fun AtlasNavigation() {
                 if (reduceMotion) ExitTransition.None else fadeOut(tween(200))
             }
         ) {
-            composable<HomeRoute> { HomeScreen(onIss = { navController.navigate(IssRoute) { launchSingleTop = true } }, onLearn = { navController.navigate(LearnGraphRoute) {
-                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                launchSingleTop = true
-                restoreState = true
-            } }) }
+            composable<HomeRoute> {
+                HomeScreen(
+                    onIss = { navController.navigate(IssRoute) { launchSingleTop = true } },
+                    onLearn = {
+                        navController.navigate(LearnGraphRoute) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+                )
+            }
             navigation<LearnGraphRoute>(startDestination = LearnRoute) {
                 composable<LearnRoute> {
-                    LearnScreen(onIss = { navController.navigate(IssRoute) { launchSingleTop = true } }, onStart = { topic, difficulty -> navController.navigate(QuizRoute(topic.name, difficulty.name)) })
+                    LearnScreen(
+                        onIss = { navController.navigate(IssRoute) { launchSingleTop = true } },
+                        onStart = { topic, difficulty ->
+                            navController.navigate(QuizRoute(topic.name, difficulty.name))
+                        }
+                    )
                 }
                 composable<IssRoute> { IssScreen(onBack = { navController.popBackStack() }) }
                 composable<QuizRoute> {
