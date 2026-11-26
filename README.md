@@ -1,12 +1,12 @@
 # Starlit Atlas
 
 A night-sky learning app for secondary school students, built with Kotlin and Jetpack Compose.
-Students learn constellations and planets, track the International Space Station (ISS) live, and
+Students learn constellations and planets, request current International Space Station (ISS) snapshots, and
 practise reading the sky, all while the app demonstrates privacy-respecting design.
 
 **Author:** Shirui Chen (15030262)  
 **Course:** CP3406 Assessment 3, Education App  
-**Status:** Phase 2 (v0.2.0): offline learning, Room-backed results and progress. Online features remain planned.
+**Status:** Phase 3 (v0.3.0): offline learning and Room progress, plus an optional ISS feed and coordinate activity. Sky forecasts and APOD remain planned.
 
 ## Why this app
 
@@ -43,13 +43,18 @@ di/        Hilt modules
 
 ## Privacy and ethics design
 
+Currently implemented: offline learning requires no account or location. The ISS feed connects only
+after a button press; it sends no learner coordinates or quiz records. The provider sees the network
+IP address and standard request metadata. Location and deletion controls below are planned features
+unless explicitly marked implemented.
+
 These decisions come from my Assessment 2 research and the ACS codes it applied.
 
-- **Data minimisation:** only approximate location is ever requested, rounded before any network call.
-- **In-context consent:** location is asked for only when the user opens "Tonight's sky".
-- **Refusal costs nothing:** every learning feature works without location; a city can be typed instead.
-- **No backups, no ads, no third-party analytics SDKs.** Cloud backup is disabled in the manifest.
-- **Fonts are bundled** instead of loaded online, so no third party sees app usage.
+- **Planned location minimisation:** use only approximate location and round it before forecast requests.
+- **Planned in-context permission:** request location from the sky feature, with a manual-city alternative.
+- **Implemented:** offline learning and the ISS activity need no user-location permission.
+- **No ads or analytics SDKs.** `allowBackup=false` disables standard Android cloud backup. Device-transfer behaviour can vary by manufacturer; this is not an absolute data-exfiltration guarantee.
+- **Fonts are bundled:** displaying text makes no online font requests. This does not conceal ISS API traffic.
 - **Restrained persuasion:** no streak anxiety; ambient music is off by default; calm mode stops motion.
 
 ## Getting started
@@ -72,7 +77,8 @@ Run the tests:
 - [x] Settings screen backed by DataStore, with unit tests
 - [x] Room database and prefilled constellation/planet foundations
 - [x] Four-question text-based practice, answer review and persistent statistics
-- [ ] ISS tracking and prediction challenge
+- [x] Optional ISS position feed, coordinate grid and hemisphere learning activity
+- [ ] ISS trajectory and prediction challenge
 - [ ] Tonight's sky with approximate location and manual city entry
 - [ ] Sound effects and ambient audio
 - [ ] Privacy control centre (permission status, data sent, delete all data)
@@ -80,7 +86,8 @@ Run the tests:
 ## Credits and licences
 
 - Cormorant Garamond and Space Mono fonts, SIL Open Font License 1.1 (see `docs/licenses`).
-- Planned data sources: Open-Meteo, wheretheiss.at and NASA APOD.
+- ISS source: https://wheretheiss.at/w/developer
+- Planned additional data sources: Open-Meteo and NASA APOD.
 
 ## AI assistance
 
@@ -99,10 +106,10 @@ separately submitted Declaration of AI-Generated Material.
 - A completed round and its answer snapshots commit together. A unique session ID prevents duplicate results.
 - Statistics report weighted accuracy, recent attempts, topic performance and session duration.
   Session duration includes pauses/background time. It is not active learning time or proof of mastery.
-- No network, account or location is needed for this stage. Online sky/ISS/APOD features are still pending.
+- The offline learning feature needs no network, account or location. Phase 3 adds a separate optional ISS connection.
 
 The constellation practice currently teaches concepts and reasoning in text. Visual constellation
-recognition, badges, streaks and a knowledge-based ISS lab are later features.
+recognition, badges, streaks and ISS orbit prediction are later features.
 The Room schema is version 1. There is no fabricated migration demonstration; future schema changes
 will need a real migration that preserves existing attempts.
 
@@ -137,3 +144,32 @@ The question wording, distractors and explanations are original teaching drafts 
 - NASA Saturn facts: https://science.nasa.gov/saturn/facts/
 
 Sources are displayed with the guide entries and question explanations. No external images were copied.
+
+## Phase 3: optional ISS Lab
+
+- Home and Learn link to a new ISS Lab screen. Opening the screen does not make a network request.
+- The user chooses to fetch an ISS position from `GET https://api.wheretheiss.at/v1/satellites/25544?units=kilometers`.
+- Retrofit and kotlinx.serialization decode required fields; unknown fields are tolerated. Invalid values,
+  missing fields, unexpected satellite IDs and units produce an error rather than invented coordinates.
+- A singleton repository serialises requests, reuses successful samples for 30 seconds and applies
+  a five-second retry cooldown after an attempted request. It never polls in the background.
+- Timeouts, HTTP failures and malformed responses are recoverable. Refresh failure retains the last
+  valid snapshot and labels it as the previous sample, with its provider timestamp in UTC.
+- The static coordinate grid is a learning aid, not a map, ground track, prediction or visibility forecast.
+- A hemisphere question gives immediate feedback, locks the first choice and resets for a new snapshot.
+  Choices restore for the same in-memory snapshot. ISS exploration does not change Room quiz statistics.
+- ISS samples are in memory only. No new tables or schema changes; existing learning records remain intact.
+- The provider receives the requester's IP and normal metadata. No learner location or learning history
+  is sent. Online access is optional; the existing offline features remain available.
+
+### Phase 3 verification
+
+The student confirmed Phase 2 runs locally. The Phase 3 Python/SQLite content checks passed.
+New JVM tests cover coordinate boundaries, JSON mapping, network requests using MockWebServer,
+30-second cache expiry, retry cooldown, refresh failures, ViewModel state and request concurrency.
+Compose device tests cover answer feedback/locking and retry availability.
+
+GitHub Actions now runs the host checks, JVM tests, app build and compilation of device tests.
+Compiling device tests does **not** run them on a device. See the latest Actions run for its actual
+result; do not treat the presence of a workflow as a pass. Local manual checks are in
+`docs/PHASE3_START_HERE.md`.

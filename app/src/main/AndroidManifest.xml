@@ -5,8 +5,7 @@
          location is only requested later, in context, from the "Tonight's sky" screen. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Backups are disabled so learning data and any cached place name never leave the device
-         through cloud backup (see the privacy design notes in the README). -->
+    <!-- Disable standard Android cloud backup. Manufacturer device-transfer behaviour may vary. -->
     <application
         android:name=".StarlitAtlasApp"
         android:allowBackup="false"

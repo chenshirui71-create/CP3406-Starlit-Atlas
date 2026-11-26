@@ -19,6 +19,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.navigation
+import au.edu.jcu.shiruichen.starlitatlas.ui.iss.IssScreen
 import au.edu.jcu.shiruichen.starlitatlas.ui.quiz.QuizScreen
 import au.edu.jcu.shiruichen.starlitatlas.ui.quiz.ResultScreen
 import au.edu.jcu.shiruichen.starlitatlas.ui.home.HomeScreen
@@ -71,15 +72,16 @@ fun AtlasNavigation() {
                 if (reduceMotion) ExitTransition.None else fadeOut(tween(200))
             }
         ) {
-            composable<HomeRoute> { HomeScreen(onLearn = { navController.navigate(LearnGraphRoute) {
+            composable<HomeRoute> { HomeScreen(onIss = { navController.navigate(IssRoute) { launchSingleTop = true } }, onLearn = { navController.navigate(LearnGraphRoute) {
                 popUpTo(navController.graph.findStartDestination().id) { saveState = true }
                 launchSingleTop = true
                 restoreState = true
             } }) }
             navigation<LearnGraphRoute>(startDestination = LearnRoute) {
                 composable<LearnRoute> {
-                    LearnScreen(onStart = { topic, difficulty -> navController.navigate(QuizRoute(topic.name, difficulty.name)) })
+                    LearnScreen(onIss = { navController.navigate(IssRoute) { launchSingleTop = true } }, onStart = { topic, difficulty -> navController.navigate(QuizRoute(topic.name, difficulty.name)) })
                 }
+                composable<IssRoute> { IssScreen(onBack = { navController.popBackStack() }) }
                 composable<QuizRoute> {
                     QuizScreen(onBack = { navController.popBackStack() }, onCompleted = { id ->
                         navController.navigate(QuizResultRoute(id)) { popUpTo<QuizRoute> { inclusive = true } }

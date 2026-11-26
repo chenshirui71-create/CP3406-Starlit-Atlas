@@ -12,7 +12,7 @@ import au.edu.jcu.shiruichen.starlitatlas.domain.model.*
 import au.edu.jcu.shiruichen.starlitatlas.ui.components.*
 
 @Composable
-fun LearnScreen(onStart: (LearningTopic, Difficulty) -> Unit, modifier: Modifier = Modifier, viewModel: LearnViewModel = hiltViewModel()) {
+fun LearnScreen(onStart: (LearningTopic, Difficulty) -> Unit, modifier: Modifier = Modifier, viewModel: LearnViewModel = hiltViewModel(), onIss: () -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showGuide by rememberSaveable { mutableStateOf(false) }
     var guideTopic by rememberSaveable { mutableStateOf(LearningTopic.CONSTELLATIONS.name) }
@@ -44,7 +44,10 @@ fun LearnScreen(onStart: (LearningTopic, Difficulty) -> Unit, modifier: Modifier
                         Button(onClick = { onStart(topic, state.difficulty) }) { Text("Start ${topic.label.lowercase()}") }
                     }
                 }
-                Text("ISS Lab and online sky forecasts will arrive in a later stage.", style = MaterialTheme.typography.bodySmall)
+                ParchmentCard(title = "ISS Lab") {
+                    Text("Use a real space-station snapshot to explore latitude and longitude. Optional online activity.")
+                    Button(onClick = onIss) { Text("Open ISS Lab") }
+                }
             }
         }
     }

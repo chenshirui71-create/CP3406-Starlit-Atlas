@@ -25,3 +25,6 @@ data class QuizRoute(val topic: String, val difficulty: String)
 
 @Serializable
 data class QuizResultRoute(val sessionId: String)
+
+@Serializable
+data object IssRoute

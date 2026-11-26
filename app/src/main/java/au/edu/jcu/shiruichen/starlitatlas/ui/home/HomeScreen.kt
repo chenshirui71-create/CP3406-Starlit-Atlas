@@ -17,7 +17,7 @@ import au.edu.jcu.shiruichen.starlitatlas.ui.components.ParchmentCard
 
 /** Landing page. Will show tonight's sky score, the live ISS card and the daily astronomy picture. */
 @Composable
-fun HomeScreen(modifier: Modifier = Modifier, onLearn: () -> Unit = {}) {
+fun HomeScreen(modifier: Modifier = Modifier, onLearn: () -> Unit = {}, onIss: () -> Unit = {}) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -40,9 +40,14 @@ fun HomeScreen(modifier: Modifier = Modifier, onLearn: () -> Unit = {}) {
             Button(onClick = onLearn) { Text("Open learning") }
         }
 
-        ParchmentCard(title = "Tonight") {
+        ParchmentCard(title = "ISS Lab") {
+            Text("Request a space-station snapshot and practise reading its coordinates. Your location is not needed.")
+            Button(onClick = onIss) { Text("Explore ISS Lab") }
+        }
+
+        ParchmentCard(title = "Tonight • coming later") {
             Text(
-                text = "Your sky forecast, the space station's current position and the daily " +
+                text = "Your sky forecast and the daily " +
                     "astronomy picture will appear here.",
                 style = MaterialTheme.typography.bodyLarge
             )
