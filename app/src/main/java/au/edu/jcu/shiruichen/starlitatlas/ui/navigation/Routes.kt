@@ -1,0 +1,27 @@
+package au.edu.jcu.shiruichen.starlitatlas.ui.navigation
+
+import kotlinx.serialization.Serializable
+
+// Type-safe destinations (Navigation Compose 2.8+). Routes with arguments, such as a quiz
+// topic or an ISS prediction round, will become data classes in later commits.
+
+@Serializable
+data object HomeRoute
+
+@Serializable
+data object LearnRoute
+
+@Serializable
+data object StatsRoute
+
+@Serializable
+data object SettingsRoute
+
+@Serializable
+data object LearnGraphRoute
+
+@Serializable
+data class QuizRoute(val topic: String, val difficulty: String)
+
+@Serializable
+data class QuizResultRoute(val sessionId: String)

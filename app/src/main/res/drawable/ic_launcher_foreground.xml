@@ -1,0 +1,13 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Four-point star, kept inside the adaptive-icon safe zone. -->
+    <path
+        android:fillColor="#E8ECFF"
+        android:pathData="M54,28 C56,45 63,52 80,54 C63,56 56,63 54,80 C52,63 45,56 28,54 C45,52 52,45 54,28 Z" />
+    <path
+        android:fillColor="#7CF5D0"
+        android:pathData="M54,46 C54.8,51 57,53.2 62,54 C57,54.8 54.8,57 54,62 C53.2,57 51,54.8 46,54 C51,53.2 53.2,51 54,46 Z" />
+</vector>

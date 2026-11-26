@@ -1,0 +1,30 @@
+package au.edu.jcu.shiruichen.starlitatlas.ui.stats
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import au.edu.jcu.shiruichen.starlitatlas.data.repository.LearningRepository
+import au.edu.jcu.shiruichen.starlitatlas.domain.model.*
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.launch
+
+data class StatsUiState(val loading: Boolean = true, val summary: ProgressSummary = ProgressSummary(),
+    val topics: List<TopicProgress> = emptyList(), val recent: List<PracticeAttempt> = emptyList(), val error: Boolean = false)
+@HiltViewModel
+class StatsViewModel @Inject constructor(private val repository: LearningRepository) : ViewModel() {
+    private val mutableState = MutableStateFlow(StatsUiState())
+    val state = mutableState.asStateFlow()
+    private var loadJob: Job? = null
+    init { retry() }
+    fun retry() {
+        loadJob?.cancel()
+        mutableState.value = StatsUiState()
+        loadJob = viewModelScope.launch {
+            combine(repository.summary, repository.topics, repository.recent) { summary, topics, recent ->
+                StatsUiState(false, summary, topics, recent)
+            }.catch { emit(StatsUiState(loading = false, error = true)) }.collect { mutableState.value = it }
+        }
+    }
+}

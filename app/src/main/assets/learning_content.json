@@ -1,0 +1,446 @@
+{
+  "objects": [
+    {
+      "id": "regions",
+      "name": "Sky regions",
+      "topic": "CONSTELLATIONS",
+      "summary": "Astronomers divide the sky into 88 official constellation regions. The borders describe directions, not boxes around nearby stars.",
+      "sourceUrl": "https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx"
+    },
+    {
+      "id": "patterns",
+      "name": "Star patterns",
+      "topic": "CONSTELLATIONS",
+      "summary": "An asterism is a familiar star pattern. It can belong to part of a constellation or span more than one.",
+      "sourceUrl": "https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx"
+    },
+    {
+      "id": "depth",
+      "name": "Patterns and distance",
+      "topic": "CONSTELLATIONS",
+      "summary": "A pattern on our sky is a view from Earth. Its stars need not sit together at one distance.",
+      "sourceUrl": "https://spaceplace.nasa.gov/constellations/en/"
+    },
+    {
+      "id": "seasons",
+      "name": "A changing viewpoint",
+      "topic": "CONSTELLATIONS",
+      "summary": "The night sky depends on the observer and the season. Earth’s orbit changes our view over a year.",
+      "sourceUrl": "https://spaceplace.nasa.gov/constellations/en/"
+    },
+    {
+      "id": "mercury",
+      "name": "Mercury",
+      "topic": "PLANETS",
+      "summary": "Mercury is the smallest planet in our solar system and the nearest to the Sun. Nearness alone does not make a planet the hottest.",
+      "sourceUrl": "https://science.nasa.gov/mercury/facts/"
+    },
+    {
+      "id": "venus",
+      "name": "Venus",
+      "topic": "PLANETS",
+      "summary": "Venus has a thick atmosphere that traps heat. It is hotter at the surface than Mercury, despite orbiting farther from the Sun.",
+      "sourceUrl": "https://science.nasa.gov/venus/venus-facts/"
+    },
+    {
+      "id": "jupiter",
+      "name": "Jupiter",
+      "topic": "PLANETS",
+      "summary": "Jupiter is the largest planet in our solar system. A rotation takes about ten Earth hours, while one orbit takes about twelve Earth years.",
+      "sourceUrl": "https://science.nasa.gov/jupiter/jupiter-facts/"
+    },
+    {
+      "id": "saturn",
+      "name": "Saturn",
+      "topic": "PLANETS",
+      "summary": "Saturn’s rings contain many separate particles of ice and rock. They are not one solid disc.",
+      "sourceUrl": "https://science.nasa.gov/saturn/facts/"
+    }
+  ],
+  "questions": [
+    {
+      "id": "constellations_easy_01",
+      "objectId": "regions",
+      "topic": "CONSTELLATIONS",
+      "difficulty": "EASY",
+      "prompt": "How many official constellation regions cover the sky?",
+      "options": [
+        "88",
+        "12",
+        "24",
+        "360"
+      ],
+      "correctIndex": 0,
+      "explanation": "The IAU recognises 88 regions across the whole sky.",
+      "sourceUrl": "https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx"
+    },
+    {
+      "id": "constellations_easy_02",
+      "objectId": "patterns",
+      "topic": "CONSTELLATIONS",
+      "difficulty": "EASY",
+      "prompt": "What is an asterism?",
+      "options": [
+        "A kind of planet",
+        "A recognised pattern of stars",
+        "A cloud inside Earth’s atmosphere",
+        "A unit of distance"
+      ],
+      "correctIndex": 1,
+      "explanation": "An asterism is a pattern, rather than necessarily a complete official constellation.",
+      "sourceUrl": "https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx"
+    },
+    {
+      "id": "constellations_easy_03",
+      "objectId": "depth",
+      "topic": "CONSTELLATIONS",
+      "difficulty": "EASY",
+      "prompt": "Must stars in one apparent pattern all be at the same distance?",
+      "options": [
+        "Yes, always",
+        "Only when viewed from Earth",
+        "No",
+        "Only in winter"
+      ],
+      "correctIndex": 2,
+      "explanation": "Stars that line up in our view can be widely separated in space.",
+      "sourceUrl": "https://spaceplace.nasa.gov/constellations/en/"
+    },
+    {
+      "id": "constellations_easy_04",
+      "objectId": "seasons",
+      "topic": "CONSTELLATIONS",
+      "difficulty": "EASY",
+      "prompt": "Why can the visible night sky change through the year?",
+      "options": [
+        "The Sun orbits Earth once a year",
+        "All constellations vanish each morning",
+        "The stars switch on in different months",
+        "Earth orbits the Sun"
+      ],
+      "correctIndex": 3,
+      "explanation": "Our yearly orbit changes the direction in which we look at night.",
+      "sourceUrl": "https://spaceplace.nasa.gov/constellations/en/"
+    },
+    {
+      "id": "constellations_medium_05",
+      "objectId": "regions",
+      "topic": "CONSTELLATIONS",
+      "difficulty": "MEDIUM",
+      "prompt": "A star is inside Orion’s official boundary but outside the familiar outline. Is it in Orion?",
+      "options": [
+        "Yes, the boundary defines the region",
+        "No, only outline stars count",
+        "Only if it is bright",
+        "Only if it is close to Earth"
+      ],
+      "correctIndex": 0,
+      "explanation": "The official region includes more than the stars used in a familiar drawing.",
+      "sourceUrl": "https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx"
+    },
+    {
+      "id": "constellations_medium_06",
+      "objectId": "patterns",
+      "topic": "CONSTELLATIONS",
+      "difficulty": "MEDIUM",
+      "prompt": "Can a familiar star pattern cover parts of several constellations?",
+      "options": [
+        "No, all patterns are official regions",
+        "Yes, an asterism can span regions",
+        "Only planets can cross drawn borders",
+        "Only at sunrise"
+      ],
+      "correctIndex": 1,
+      "explanation": "Asterisms and constellation boundaries serve different purposes.",
+      "sourceUrl": "https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx"
+    },
+    {
+      "id": "constellations_medium_07",
+      "objectId": "depth",
+      "topic": "CONSTELLATIONS",
+      "difficulty": "MEDIUM",
+      "prompt": "What extra information best tests whether two pattern stars are physically close?",
+      "options": [
+        "Their names alone",
+        "The shape of a drawn line",
+        "Their distances as well as directions",
+        "The colour of the chart background"
+      ],
+      "correctIndex": 2,
+      "explanation": "A two-dimensional view loses depth. Distance measurements help restore it.",
+      "sourceUrl": "https://spaceplace.nasa.gov/constellations/en/"
+    },
+    {
+      "id": "constellations_medium_08",
+      "objectId": "seasons",
+      "topic": "CONSTELLATIONS",
+      "difficulty": "MEDIUM",
+      "prompt": "Two classes in opposite hemispheres compare sky charts. What should they consider?",
+      "options": [
+        "Only the paper size",
+        "Only their ages",
+        "Whether they use the same phone brand",
+        "Their locations and observation times"
+      ],
+      "correctIndex": 3,
+      "explanation": "A sky chart must suit where and when someone observes.",
+      "sourceUrl": "https://spaceplace.nasa.gov/constellations/en/"
+    },
+    {
+      "id": "constellations_hard_09",
+      "objectId": "regions",
+      "topic": "CONSTELLATIONS",
+      "difficulty": "HARD",
+      "prompt": "A constellation boundary is most useful for which task?",
+      "options": [
+        "Assigning an object a direction on a sky map",
+        "Proving its stars formed together",
+        "Finding every star’s mass",
+        "Showing a physical wall in space"
+      ],
+      "correctIndex": 0,
+      "explanation": "The boundary organises sky directions; it does not establish a shared origin.",
+      "sourceUrl": "https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx"
+    },
+    {
+      "id": "constellations_hard_10",
+      "objectId": "patterns",
+      "topic": "CONSTELLATIONS",
+      "difficulty": "HARD",
+      "prompt": "A new drawing joins stars across three official regions. What follows?",
+      "options": [
+        "The IAU now recognises 89 regions",
+        "It can be a pattern without becoming a new official constellation",
+        "Every joined star is nearby",
+        "Existing boundaries must move"
+      ],
+      "correctIndex": 1,
+      "explanation": "A drawing and a standard region are different kinds of description.",
+      "sourceUrl": "https://www.iau.org/IAU/Astronomy-FAQs/Constellations.aspx"
+    },
+    {
+      "id": "constellations_hard_11",
+      "objectId": "depth",
+      "topic": "CONSTELLATIONS",
+      "difficulty": "HARD",
+      "prompt": "A flat chart puts two stars next to each other. Which conclusion is justified?",
+      "options": [
+        "They must be neighbouring stars in space",
+        "They have equal distance from Earth",
+        "They appear near each other in direction",
+        "They must have equal ages"
+      ],
+      "correctIndex": 2,
+      "explanation": "Apparent separation alone does not determine three-dimensional separation.",
+      "sourceUrl": "https://spaceplace.nasa.gov/constellations/en/"
+    },
+    {
+      "id": "constellations_hard_12",
+      "objectId": "seasons",
+      "topic": "CONSTELLATIONS",
+      "difficulty": "HARD",
+      "prompt": "An app promises one sky chart will show the same view everywhere all year. What is missing?",
+      "options": [
+        "The phone’s wallpaper",
+        "The user’s favourite colour",
+        "The names of all phone models",
+        "The effects of location and observation time"
+      ],
+      "correctIndex": 3,
+      "explanation": "A useful chart must account for the observer and time, not only a fixed drawing.",
+      "sourceUrl": "https://spaceplace.nasa.gov/constellations/en/"
+    },
+    {
+      "id": "planets_easy_13",
+      "objectId": "mercury",
+      "topic": "PLANETS",
+      "difficulty": "EASY",
+      "prompt": "Which planet is nearest the Sun?",
+      "options": [
+        "Mercury",
+        "Venus",
+        "Jupiter",
+        "Saturn"
+      ],
+      "correctIndex": 0,
+      "explanation": "Mercury follows the innermost planetary orbit.",
+      "sourceUrl": "https://science.nasa.gov/mercury/facts/"
+    },
+    {
+      "id": "planets_easy_14",
+      "objectId": "venus",
+      "topic": "PLANETS",
+      "difficulty": "EASY",
+      "prompt": "Which planet has the hottest surface among the planets?",
+      "options": [
+        "Mercury",
+        "Venus",
+        "Earth",
+        "Neptune"
+      ],
+      "correctIndex": 1,
+      "explanation": "Venus’s atmosphere traps enough heat to make its surface exceptionally hot.",
+      "sourceUrl": "https://science.nasa.gov/venus/venus-facts/"
+    },
+    {
+      "id": "planets_easy_15",
+      "objectId": "jupiter",
+      "topic": "PLANETS",
+      "difficulty": "EASY",
+      "prompt": "Which planet is the largest in our solar system?",
+      "options": [
+        "Mercury",
+        "Mars",
+        "Jupiter",
+        "Earth"
+      ],
+      "correctIndex": 2,
+      "explanation": "Jupiter is the largest planet, much larger than the rocky inner planets.",
+      "sourceUrl": "https://science.nasa.gov/jupiter/jupiter-facts/"
+    },
+    {
+      "id": "planets_easy_16",
+      "objectId": "saturn",
+      "topic": "PLANETS",
+      "difficulty": "EASY",
+      "prompt": "What makes up Saturn’s rings?",
+      "options": [
+        "One solid metal plate",
+        "Only empty space",
+        "A circle of stars",
+        "Many particles of ice and rock"
+      ],
+      "correctIndex": 3,
+      "explanation": "The rings contain many individual particles, with a range of sizes.",
+      "sourceUrl": "https://science.nasa.gov/saturn/facts/"
+    },
+    {
+      "id": "planets_medium_17",
+      "objectId": "mercury",
+      "topic": "PLANETS",
+      "difficulty": "MEDIUM",
+      "prompt": "Which comparison is correct?",
+      "options": [
+        "Mercury is closer to the Sun than Venus",
+        "Venus is closer to the Sun than Mercury",
+        "Saturn is the innermost planet",
+        "Jupiter is smaller than Mercury"
+      ],
+      "correctIndex": 0,
+      "explanation": "Mercury is nearest the Sun, followed by Venus.",
+      "sourceUrl": "https://science.nasa.gov/mercury/facts/"
+    },
+    {
+      "id": "planets_medium_18",
+      "objectId": "venus",
+      "topic": "PLANETS",
+      "difficulty": "MEDIUM",
+      "prompt": "Why is distance from the Sun alone a poor way to predict surface temperature?",
+      "options": [
+        "All planets have identical atmospheres",
+        "An atmosphere can trap heat",
+        "Venus produces sunlight",
+        "Planet names control their temperatures"
+      ],
+      "correctIndex": 1,
+      "explanation": "Venus shows why atmospheric conditions matter as well as received sunlight.",
+      "sourceUrl": "https://science.nasa.gov/venus/venus-facts/"
+    },
+    {
+      "id": "planets_medium_19",
+      "objectId": "jupiter",
+      "topic": "PLANETS",
+      "difficulty": "MEDIUM",
+      "prompt": "What does one rotation of Jupiter describe?",
+      "options": [
+        "One orbit around the Sun",
+        "The age of the planet",
+        "One day on Jupiter",
+        "One journey from Earth"
+      ],
+      "correctIndex": 2,
+      "explanation": "Rotation is a spin about an axis; an orbit is a path around another body.",
+      "sourceUrl": "https://science.nasa.gov/jupiter/jupiter-facts/"
+    },
+    {
+      "id": "planets_medium_20",
+      "objectId": "saturn",
+      "topic": "PLANETS",
+      "difficulty": "MEDIUM",
+      "prompt": "A drawing shows Saturn’s rings as a smooth band. How should you interpret it?",
+      "options": [
+        "It proves the rings are a solid disc",
+        "It shows one giant moon",
+        "It proves there is no ice",
+        "It simplifies many separate particles"
+      ],
+      "correctIndex": 3,
+      "explanation": "A simplified picture can hide the individual pieces in a ring system.",
+      "sourceUrl": "https://science.nasa.gov/saturn/facts/"
+    },
+    {
+      "id": "planets_hard_21",
+      "objectId": "mercury",
+      "topic": "PLANETS",
+      "difficulty": "HARD",
+      "prompt": "Mercury is nearest the Sun, but Venus is hotter at the surface. Which rule fails?",
+      "options": [
+        "Nearest always means hottest",
+        "Atmospheres can affect temperature",
+        "Planetary orbits have different sizes",
+        "Mercury is an inner planet"
+      ],
+      "correctIndex": 0,
+      "explanation": "The comparison rejects a rule based only on distance.",
+      "sourceUrl": "https://science.nasa.gov/mercury/facts/"
+    },
+    {
+      "id": "planets_hard_22",
+      "objectId": "venus",
+      "topic": "PLANETS",
+      "difficulty": "HARD",
+      "prompt": "Which change would best improve a model using only distance to predict planetary temperature?",
+      "options": [
+        "Replace all distances with planet names",
+        "Include atmospheric heat trapping",
+        "Assume every planet is identical",
+        "Remove observations that disagree"
+      ],
+      "correctIndex": 1,
+      "explanation": "A better model includes an important physical factor missing from the simple rule.",
+      "sourceUrl": "https://science.nasa.gov/venus/venus-facts/"
+    },
+    {
+      "id": "planets_hard_23",
+      "objectId": "jupiter",
+      "topic": "PLANETS",
+      "difficulty": "HARD",
+      "prompt": "Jupiter spins in about ten hours but orbits the Sun in about twelve Earth years. What follows?",
+      "options": [
+        "Its day and year have equal length",
+        "It does not rotate",
+        "Its day is shorter than Earth’s but its year is longer",
+        "It orbits the Sun every ten hours"
+      ],
+      "correctIndex": 2,
+      "explanation": "Day and year measure different motions and need not change together.",
+      "sourceUrl": "https://science.nasa.gov/jupiter/jupiter-facts/"
+    },
+    {
+      "id": "planets_hard_24",
+      "objectId": "saturn",
+      "topic": "PLANETS",
+      "difficulty": "HARD",
+      "prompt": "A learner calls Saturn’s ring system a single solid disc. Which evidence challenges that claim?",
+      "options": [
+        "The rings have a familiar name",
+        "Saturn is shown on a dark background",
+        "A diagram uses a circle",
+        "The rings contain separately orbiting particles"
+      ],
+      "correctIndex": 3,
+      "explanation": "The physical pieces, rather than the drawing’s outline, explain the ring system.",
+      "sourceUrl": "https://science.nasa.gov/saturn/facts/"
+    }
+  ]
+}

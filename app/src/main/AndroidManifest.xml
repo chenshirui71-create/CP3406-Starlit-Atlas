@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Needed for the ISS, weather and APOD requests. No location permission is declared yet:
+         location is only requested later, in context, from the "Tonight's sky" screen. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Backups are disabled so learning data and any cached place name never leave the device
+         through cloud backup (see the privacy design notes in the README). -->
+    <application
+        android:name=".StarlitAtlasApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.StarlitAtlas">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.StarlitAtlas">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
