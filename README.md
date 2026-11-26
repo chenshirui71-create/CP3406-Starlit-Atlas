@@ -6,7 +6,7 @@ practise reading the sky, all while the app demonstrates privacy-respecting desi
 
 **Author:** Shirui Chen (15030262)  
 **Course:** CP3406 Assessment 3, Education App  
-**Status:** Phase 4 (v0.4.0): offline learning, Room progress, optional ISS Lab and a city-based sky forecast. APOD, orbit prediction, final styling and audio remain planned.
+**Status:** Phase 5 (v0.5.0): offline learning, city sky forecasts and an interactive ISS prediction challenge with saved records. Final visual design, illustrations and audio are not implemented yet.
 
 ## Why this app
 
@@ -78,7 +78,8 @@ Run the tests:
 - [x] Room database and prefilled constellation/planet foundations
 - [x] Four-question text-based practice, answer review and persistent statistics
 - [x] Optional ISS position feed, coordinate grid and hemisphere learning activity
-- [ ] ISS trajectory and prediction challenge
+- [x] ISS three-snapshot prediction challenge, touch/coordinate input and saved results
+- [ ] Full-orbit exploration and richer visual learning content
 - [x] Tonight's sky for Singapore/Brisbane city presets, with Room weather cache
 - [ ] City search or optional approximate device-location input (not implemented)
 - [ ] Sound effects and ambient audio
@@ -112,8 +113,8 @@ separately submitted Declaration of AI-Generated Material.
 
 The constellation practice currently teaches concepts and reasoning in text. Visual constellation
 recognition, badges, streaks and ISS orbit prediction are later features.
-The Room schema is version 1. There is no fabricated migration demonstration; future schema changes
-will need a real migration that preserves existing attempts.
+The durable learning schema was version 1 through Phase 4. Phase 5 introduces version 2 with
+an additive migration that creates the ISS prediction table and preserves existing quiz records.
 
 ## Validation status (26 November 2026)
 
@@ -232,3 +233,39 @@ Verified Phase 4 CI checkpoint: `deb95e27de79a0fb3b64f4fa8eb69bb404cebb88` passe
 on 26 November 2026. This includes the 18 new Phase 4 JVM tests.
 https://github.com/chenshirui71-create/CP3406-Starlit-Atlas/actions/runs/45788838414
 Device tests were compiled, not executed; live weather access and device interaction remain local checks.
+
+## Phase 5: interactive ISS prediction practice
+
+- Learn → ISS Lab → prediction challenge. One request obtains provider-computed samples at
+  t−10 minutes, t and t+10 minutes. Response order is checked by timestamp, not array position.
+- Students use the earlier/current samples to place a guess on a coordinate grid or enter coordinates.
+  Submission reveals the provider's forecast and saves a unique round exactly once in Room.
+- The target is an orbital forecast computed in advance, not a later observation. No ten-minute wait
+  or background tracking occurs. Two samples do not uniquely determine an orbit.
+- Error is a spherical-Earth great-circle distance between ground subpoints (radius 6371 km).
+  Practice points = max(0, 100 − round(errorKm/100)); this rule is app-designed, not mastery.
+- Feed and challenge share a serial request gate with at least 1.25 seconds between requests.
+- SavedStateHandle retains a fixed round, guess and identity across state restoration. A restored
+  round checks Room for a committed result before accepting changes. Failed saves can be retried.
+- Learning Room database v1→v2 adds only `iss_prediction`, without clearing or replacing quiz tables.
+  The weather cache remains separate. Progress has Quizzes and ISS challenges sections.
+- Added JVM tests cover distance/date-line/pole cases, score boundaries, API parameters, shared
+  throttling, state restoration, save errors and duplicate taps. Device tests create a genuine v1
+  database with Room, migrate to v2 and check retained answers, new records and duplicate saving.
+- CI now includes an Android 35 emulator job. A configured job is not a pass: consult its actual run
+  result. Live-service availability and human interaction remain separate manual checks.
+
+### Confirmed final-design backlog
+
+The current implementation is a functional prototype. The student's requested final direction remains:
+retro star atlas × dreamlike stardust × future technology, with deep-space backgrounds, orbital line art,
+restrained luminous accents, parchment knowledge panels and bundled fonts.
+
+Still to implement: age-appropriate astronomy illustrations/diagrams, more visual question content,
+button feedback, original ambient audio and interface sounds. Audio controls currently store preferences
+but do not play audio yet; nothing should be described as completed sound design. Final layout should
+use activities, diagrams and expandable explanations rather than long blocks of text. Calm mode,
+text scaling, readable contrast and accessible input alternatives remain requirements.
+
+Source: https://wheretheiss.at/w/developer
+Local steps and a verification record: `docs/PHASE5_START_HERE.md`.

@@ -19,6 +19,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.navigation
+import au.edu.jcu.shiruichen.starlitatlas.ui.prediction.PredictionScreen
 import au.edu.jcu.shiruichen.starlitatlas.ui.sky.SkyScreen
 import au.edu.jcu.shiruichen.starlitatlas.ui.iss.IssScreen
 import au.edu.jcu.shiruichen.starlitatlas.ui.quiz.QuizScreen
@@ -98,7 +99,9 @@ fun AtlasNavigation() {
                         }
                     )
                 }
-                composable<IssRoute> { IssScreen(onBack = { navController.popBackStack() }) }
+                composable<IssRoute> { IssScreen(onBack = { navController.popBackStack() },
+                    onPrediction = { navController.navigate(PredictionRoute) { launchSingleTop = true } }) }
+                composable<PredictionRoute> { PredictionScreen(onBack = { navController.popBackStack() }) }
                 composable<QuizRoute> {
                     QuizScreen(onBack = { navController.popBackStack() }, onCompleted = { id ->
                         navController.navigate(QuizResultRoute(id)) { popUpTo<QuizRoute> { inclusive = true } }

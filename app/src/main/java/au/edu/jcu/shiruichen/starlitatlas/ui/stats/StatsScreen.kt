@@ -1,24 +1,53 @@
 package au.edu.jcu.shiruichen.starlitatlas.ui.stats
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import au.edu.jcu.shiruichen.starlitatlas.ui.components.*
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @Composable
 fun StatsScreen(modifier: Modifier = Modifier, viewModel: StatsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var showPredictions by rememberSaveable { mutableStateOf(false) }
     StudyPage(modifier) {
         Text("Progress", style = MaterialTheme.typography.headlineLarge)
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            FilterChip(selected = !showPredictions, onClick = { showPredictions = false }, label = { Text("Quizzes") })
+            FilterChip(selected = showPredictions, onClick = { showPredictions = true }, label = { Text("ISS challenges") })
+        }
         when {
             state.loading -> CircularProgressIndicator()
             state.error -> { Text("Progress could not be loaded."); Button(onClick = viewModel::retry) { Text("Retry") } }
-            state.summary.attempts == 0 -> ParchmentCard(title = "Your journey begins here") {
+            showPredictions -> {
+                if (state.predictionSummary.attempts == 0) {
+                    ParchmentCard(title = "Your next challenge") {
+                        Text("Open ISS Lab and try the prediction challenge. Completed results will appear here.")
+                    }
+                } else {
+                    ParchmentCard(title = "ISS prediction practice") {
+                        Text("${state.predictionSummary.attempts} completed challenges")
+                        Text("Best practice score: ${state.predictionSummary.bestScore} / 100")
+                        Text(String.format(Locale.ENGLISH, "Average forecast error: %.0f km", state.predictionSummary.averageErrorKm))
+                        Text("Compared with the provider's forecast, not later observations or overall mastery.", style = MaterialTheme.typography.bodySmall)
+                    }
+                    Text("Recent challenges", style = MaterialTheme.typography.titleLarge)
+                    val formatter = remember { DateTimeFormatter.ofPattern("dd MMM, HH:mm").withZone(ZoneId.systemDefault()) }
+                    state.predictions.forEach { attempt ->
+                        Text(String.format(Locale.ENGLISH, "%s · %d points · %.0f km", formatter.format(Instant.ofEpochMilli(attempt.completedAt)), attempt.score, attempt.errorKm))
+                    }
+                }
+            }
+            state.summary.attempts == 0 -> ParchmentCard(title = "Quiz practice starts here") {
                 Text("Complete a practice round in Learn. Your scores will stay on this device.")
             }
             else -> {

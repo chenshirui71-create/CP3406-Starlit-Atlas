@@ -36,9 +36,9 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-fun IssScreen(onBack: () -> Unit, viewModel: IssViewModel = hiltViewModel()) {
+fun IssScreen(onBack: () -> Unit, viewModel: IssViewModel = hiltViewModel(), onPrediction: () -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    IssContent(state, viewModel::refresh, viewModel::choose, onBack)
+    IssContent(state, viewModel::refresh, viewModel::choose, onBack, onPrediction)
 }
 
 @Composable
@@ -46,12 +46,14 @@ fun IssContent(
     state: IssUiState,
     onRefresh: () -> Unit,
     onChoose: (LatitudeRegion) -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onPrediction: () -> Unit = {}
 ) {
     StudyPage {
         TextButton(onClick = onBack) { Text("Back") }
         Text("ISS Lab", style = MaterialTheme.typography.headlineLarge)
         Text("Find the station. Read the coordinates. Learn something new.")
+        OutlinedButton(onClick = onPrediction, enabled = !state.loading) { Text("Try the prediction challenge") }
         if (state.position == null) {
             ParchmentCard(title = "Choose to connect") {
                 Text("This activity requests the space station's position from wheretheiss.at. " +

@@ -34,3 +34,6 @@ data object SkyRoute
 
 @Serializable
 data object HomeGraphRoute
+
+@Serializable
+data object PredictionRoute
