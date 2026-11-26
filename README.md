@@ -226,3 +226,9 @@ corrupt cache recovery, cancellation on city change and cache deletion. Added de
 real Room cache operations and the explicit-load city-selection flow. GitHub Actions runs JVM tests
 and compiles device tests; actual device interactions and live-provider access need local checks.
 See `docs/PHASE4_START_HERE.md`. Record a pass only from an actual successful run.
+
+Verified Phase 4 CI checkpoint: `deb95e27de79a0fb3b64f4fa8eb69bb404cebb88` passed
+52 JVM tests (0 failures, 0 errors, 0 skipped), `assembleDebug` and `assembleDebugAndroidTest`
+on 26 November 2026. This includes the 18 new Phase 4 JVM tests.
+https://github.com/chenshirui71-create/CP3406-Starlit-Atlas/actions/runs/45788838414
+Device tests were compiled, not executed; live weather access and device interaction remain local checks.
