@@ -31,7 +31,7 @@ Single-activity app using MVVM with a repository layer and Hilt dependency injec
 
 ```
 data/      local storage (DataStore, Room) and remote APIs (Retrofit), behind repositories
-domain/    plain Kotlin models and logic (moon phase, sky score, location rounding)
+domain/    plain Kotlin models and rules (quiz scoring, coordinates, distance, Moon-phase estimate)
 ui/        theme, shared components, navigation and one package per screen
 di/        Hilt modules
 ```
@@ -60,8 +60,8 @@ These decisions come from my Assessment 2 research and the ACS codes it applied.
 ## Getting started
 
 1. Open the project in Android Studio (a recent stable release) and let Gradle sync.
-2. Optional: get a free key at https://api.nasa.gov and add `nasa.api.key=YOUR_KEY` to
-   `local.properties`. Without it the app uses NASA's rate-limited `DEMO_KEY`.
+2. No API key is needed for the current ISS and weather features. APOD is not implemented;
+   the NASA BuildConfig placeholder is reserved for later work and is not currently used.
 3. Run on a device or emulator with Android 8.0 (API 26) or newer.
 
 Run the tests:
@@ -112,17 +112,17 @@ separately submitted Declaration of AI-Generated Material.
 - The offline learning feature needs no network, account or location. Phase 3 adds a separate optional ISS connection.
 
 The constellation practice currently teaches concepts and reasoning in text. Visual constellation
-recognition, badges, streaks and ISS orbit prediction are later features.
+recognition, badges and streaks remain planned. The ISS prediction activity is added in Phase 5 below.
 The durable learning schema was version 1 through Phase 4. Phase 5 introduces version 2 with
 an additive migration that creates the ISS prediction table and preserves existing quiz records.
 
 ## Validation status (26 November 2026)
 
-The original skeleton was reported as running by the student. The Phase 2 changes have **not** been
-compiled or run on Android in the editing environment: the Gradle 8.9 download failed with
-`Network is unreachable`, and no Android SDK/emulator is available there.
+The initial editing environment had no Android SDK and could not download Gradle. Build and test
+validation therefore runs in GitHub Actions. Earlier phases were also checked locally by the student.
+Verified CI checkpoints and their exact scope are recorded below.
 
-Added tests, ready to run locally:
+Test suites include:
 - JVM: scoring/ID matching, rejected incomplete/duplicate/invalid answers, empty accuracy,
   seed integrity and option punctuation conversion.
 - Instrumented: Room seeding, atomic rollback, cascading deletion and repeated-save idempotence.
@@ -198,7 +198,7 @@ This verifies compilation and JVM tests, not device interaction or the live prov
 - A separate disposable `SkyCacheDatabase` stores at most one snapshot per city. It reuses fresh
   data for 15 minutes, labels same-night stale fallback on connection failure, and prunes records
   older than 24 hours on the next load. A previous local date is never called tonight.
-- The durable learning database remains version 1 and is not destructively migrated. Cache clearing
+- Through Phase 4, the durable learning database stayed at version 1; Phase 5 adds a preserving migration. Cache clearing
   touches only weather data. This separation lets weather retention differ from learning history.
 - A lifecycle-aware local clock updates date/age labels. It never polls the network.
 - Approximate Moon phase is computed locally for 21:00 in the chosen city using a mean cycle
@@ -269,3 +269,17 @@ text scaling, readable contrast and accessible input alternatives remain require
 
 Source: https://wheretheiss.at/w/developer
 Local steps and a verification record: `docs/PHASE5_START_HERE.md`.
+
+### Verified Phase 5 checkpoint
+
+Commit `8cc32d580e647843f986f1123a519c3e83477dc2`, 26 November 2026:
+- JVM: **64 tests, 0 failures, 0 errors, 0 skipped**.
+- App and instrumented test APKs compiled successfully.
+- Android 35 emulator: **15 device tests, 0 failures, 0 errors, 0 skipped**.
+  This includes real Room v1→v2 migration with retained quiz answers, duplicate-save checks,
+  cache operations and Compose interaction tests including manual coordinate submission.
+- These automated tests use controlled/fake network responses. They do not verify live-service
+  availability or all device sizes, touch interactions and visual quality.
+
+Run: https://github.com/chenshirui71-create/CP3406-Starlit-Atlas/actions/runs/45793666830
+Final visual/audio acceptance brief: `docs/FINAL_VISUAL_AUDIO_BRIEF.md`.

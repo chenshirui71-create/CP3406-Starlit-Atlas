@@ -17,4 +17,5 @@
 本次新增重点：触摸坐标转换、球面距离、稳定任务ID、Room升级、共享限流、状态恢复。
 
 测试：gradlew.bat testDebugUnitTest；设备：gradlew.bat connectedDebugAndroidTest。
-云端测试尚未确认通过前，不写成“已全部通过”。
+已验证：2026年11月26日，64个JVM单元测试和15个Android 35设备测试全部通过，无失败、错误或跳过。
+其中包括保留旧成绩的Room升级、重复保存、缓存操作和手动坐标提交。实际联网与完整视觉/触摸体验仍需检查。
