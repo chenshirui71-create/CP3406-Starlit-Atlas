@@ -17,7 +17,7 @@ import au.edu.jcu.shiruichen.starlitatlas.ui.components.ParchmentCard
 
 /** Landing page. Will show tonight's sky score, the live ISS card and the daily astronomy picture. */
 @Composable
-fun HomeScreen(modifier: Modifier = Modifier, onLearn: () -> Unit = {}, onIss: () -> Unit = {}) {
+fun HomeScreen(modifier: Modifier = Modifier, onLearn: () -> Unit = {}, onIss: () -> Unit = {}, onSky: () -> Unit = {}) {
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -45,12 +45,9 @@ fun HomeScreen(modifier: Modifier = Modifier, onLearn: () -> Unit = {}, onIss: (
             Button(onClick = onIss) { Text("Explore ISS Lab") }
         }
 
-        ParchmentCard(title = "Tonight • coming later") {
-            Text(
-                text = "Your sky forecast and the daily " +
-                    "astronomy picture will appear here.",
-                style = MaterialTheme.typography.bodyLarge
-            )
+        ParchmentCard(title = "Tonight's sky") {
+            Text("Choose Singapore or Brisbane. Explore clouds, sunset and an approximate Moon phase without GPS.")
+            Button(onClick = onSky) { Text("Plan tonight") }
         }
     }
 }

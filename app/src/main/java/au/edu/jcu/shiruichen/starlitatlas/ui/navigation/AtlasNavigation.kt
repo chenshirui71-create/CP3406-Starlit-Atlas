@@ -19,6 +19,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.navigation
+import au.edu.jcu.shiruichen.starlitatlas.ui.sky.SkyScreen
 import au.edu.jcu.shiruichen.starlitatlas.ui.iss.IssScreen
 import au.edu.jcu.shiruichen.starlitatlas.ui.quiz.QuizScreen
 import au.edu.jcu.shiruichen.starlitatlas.ui.quiz.ResultScreen
@@ -64,7 +65,7 @@ fun AtlasNavigation() {
     ) {
         NavHost(
             navController = navController,
-            startDestination = HomeRoute,
+            startDestination = HomeGraphRoute,
             enterTransition = {
                 if (reduceMotion) EnterTransition.None else fadeIn(tween(350))
             },
@@ -72,17 +73,21 @@ fun AtlasNavigation() {
                 if (reduceMotion) ExitTransition.None else fadeOut(tween(200))
             }
         ) {
-            composable<HomeRoute> {
-                HomeScreen(
-                    onIss = { navController.navigate(IssRoute) { launchSingleTop = true } },
-                    onLearn = {
-                        navController.navigate(LearnGraphRoute) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
+            navigation<HomeGraphRoute>(startDestination = HomeRoute) {
+                composable<HomeRoute> {
+                    HomeScreen(
+                        onSky = { navController.navigate(SkyRoute) { launchSingleTop = true } },
+                        onIss = { navController.navigate(IssRoute) { launchSingleTop = true } },
+                        onLearn = {
+                            navController.navigate(LearnGraphRoute) {
+                                popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
                         }
-                    }
-                )
+                    )
+                }
+                composable<SkyRoute> { SkyScreen(onBack = { navController.popBackStack() }) }
             }
             navigation<LearnGraphRoute>(startDestination = LearnRoute) {
                 composable<LearnRoute> {

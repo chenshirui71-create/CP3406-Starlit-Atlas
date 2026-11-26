@@ -28,3 +28,9 @@ data class QuizResultRoute(val sessionId: String)
 
 @Serializable
 data object IssRoute
+
+@Serializable
+data object SkyRoute
+
+@Serializable
+data object HomeGraphRoute

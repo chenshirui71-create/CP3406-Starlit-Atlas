@@ -13,7 +13,7 @@ enum class TopLevelDestination(
     val label: String,
     val icon: ImageVector
 ) {
-    HOME(HomeRoute, "Home", Icons.Filled.Home),
+    HOME(HomeGraphRoute, "Home", Icons.Filled.Home),
     LEARN(LearnGraphRoute, "Learn", Icons.Filled.School),
     STATS(StatsRoute, "Progress", Icons.Filled.Insights),
     SETTINGS(SettingsRoute, "Settings", Icons.Filled.Settings)

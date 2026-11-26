@@ -6,7 +6,7 @@ practise reading the sky, all while the app demonstrates privacy-respecting desi
 
 **Author:** Shirui Chen (15030262)  
 **Course:** CP3406 Assessment 3, Education App  
-**Status:** Phase 3 (v0.3.0): offline learning and Room progress, plus an optional ISS feed and coordinate activity. Sky forecasts and APOD remain planned.
+**Status:** Phase 4 (v0.4.0): offline learning, Room progress, optional ISS Lab and a city-based sky forecast. APOD, orbit prediction, final styling and audio remain planned.
 
 ## Why this app
 
@@ -79,7 +79,8 @@ Run the tests:
 - [x] Four-question text-based practice, answer review and persistent statistics
 - [x] Optional ISS position feed, coordinate grid and hemisphere learning activity
 - [ ] ISS trajectory and prediction challenge
-- [ ] Tonight's sky with approximate location and manual city entry
+- [x] Tonight's sky for Singapore/Brisbane city presets, with Room weather cache
+- [ ] City search or optional approximate device-location input (not implemented)
 - [ ] Sound effects and ambient audio
 - [ ] Privacy control centre (permission status, data sent, delete all data)
 
@@ -87,7 +88,8 @@ Run the tests:
 
 - Cormorant Garamond and Space Mono fonts, SIL Open Font License 1.1 (see `docs/licenses`).
 - ISS source: https://wheretheiss.at/w/developer
-- Planned additional data sources: Open-Meteo and NASA APOD.
+- Weather: Open-Meteo, CC BY 4.0. https://open-meteo.com/
+- Planned additional data source: NASA APOD.
 
 ## AI assistance
 
@@ -178,3 +180,49 @@ Verified CI checkpoint: commit `ec3d82003265573f1b5ad54545567e42607e264d` passed
 `testDebugUnitTest`, `assembleDebug` and `assembleDebugAndroidTest` on 26 November 2026:
 https://github.com/chenshirui71-create/CP3406-Starlit-Atlas/actions/runs/45779027911
 This verifies compilation and JVM tests, not device interaction or the live provider's availability.
+
+## Phase 4: Tonight's sky and data structure
+
+- Home now has its own nested navigation graph containing the landing page and Tonight's sky.
+  The Home tab remains selected in its sky screen, and the learning graph stays separate.
+- Two public city-area presets: Singapore (1.3, 103.8) and Brisbane (-27.5, 153.0).
+  Choosing a city sends nothing; pressing Load connects. No GPS or location permission.
+- Open-Meteo provides hourly cloud cover, rain probability, sunset and next sunrise.
+  Requests use two days, UTC epoch timestamps and the chosen city's named time zone.
+- The planning window is 18:00–06:00 local time (12 hourly samples), **not** astronomical darkness.
+  Missing samples/values produce an unavailable summary rather than being treated as clear or dry.
+- Cloud summaries use this app's educational rules: average 0–25% mostly clear, 26–60% mixed,
+  above 60% cloudy (average is displayed as an integer). These are not validated observing scores.
+  Rain is the maximum hourly probability in the window, not the probability of any rain all night.
+- A separate disposable `SkyCacheDatabase` stores at most one snapshot per city. It reuses fresh
+  data for 15 minutes, labels same-night stale fallback on connection failure, and prunes records
+  older than 24 hours on the next load. A previous local date is never called tonight.
+- The durable learning database remains version 1 and is not destructively migrated. Cache clearing
+  touches only weather data. This separation lets weather retention differ from learning history.
+- A lifecycle-aware local clock updates date/age labels. It never polls the network.
+- Approximate Moon phase is computed locally for 21:00 in the chosen city using a mean cycle
+  of 29.530588 days and a reference new Moon of 24 January 2001, 13:07 UT. This simplified
+  educational model is not an ephemeris and does not calculate moonrise, moon altitude or visibility.
+- Visual restyling, button polish and audio are deferred until the functional structure is complete.
+
+### Sources and limits
+
+- Open-Meteo forecast API: https://open-meteo.com/en/docs
+- Open-Meteo data licence/terms: https://open-meteo.com/en/terms
+- CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+- NASA/GSFC phase table (reference and varying synodic cycles):
+  https://eclipse.gsfc.nasa.gov/phase/phases2001.html
+- NASA phase concepts: https://science.nasa.gov/moon/moon-phases/
+
+Weather is attributed in the screen. Planning-window summaries and teaching notes are app-derived.
+Regional forecasts cannot guarantee local visibility; cloud cover alone excludes haze, light pollution,
+twilight and horizon obstructions. No composite safety or visibility score is claimed.
+
+### Phase 4 verification
+
+Added JVM tests cover city-local midnight, 12-hour windows, missing/invalid data, cloud thresholds,
+mean lunar-cycle behaviour, request parameters, cache age boundaries, stale fallback, city isolation,
+corrupt cache recovery, cancellation on city change and cache deletion. Added device tests cover
+real Room cache operations and the explicit-load city-selection flow. GitHub Actions runs JVM tests
+and compiles device tests; actual device interactions and live-provider access need local checks.
+See `docs/PHASE4_START_HERE.md`. Record a pass only from an actual successful run.
