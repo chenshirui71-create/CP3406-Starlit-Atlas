@@ -42,3 +42,7 @@ Bundled serif display headings, monospaced data labels and clear sans-serif body
 
 Final styling is complete only after actual screenshots and playback checks on the running app,
 not because theme colours or preference switches exist. The prototype is not the final submission.
+
+## Phase 7 verification checkpoint
+
+On 27 November 2026, 78 JVM and 25 Android 35 device tests passed with no failures/errors/skips. Home and expanded guide screenshots from a real Activity were reviewed. Bundled media was prepared and the actual player start/pause/resume/mute/release path passed. This is implementation/device verification; audible quality, sustained performance and large-font/tablet layouts on student hardware remain manual acceptance checks.

@@ -6,7 +6,7 @@ practise reading the sky, all while the app demonstrates privacy-respecting desi
 
 **Author:** Shirui Chen (15030262)  
 **Course:** CP3406 Assessment 3, Education App  
-**Status:** Phase 7 (v0.7.0): illustrated discovery screens, schematic learning art, luminous primary actions, efficient starfield rendering and real bundled audio playback. Build/device verification is pending for this phase.
+**Status:** Phase 7 (v0.7.0): illustrated discovery screens, schematic learning art, luminous primary actions, efficient starfield rendering and real bundled audio playback. Build and Android device checks passed. Audible quality and performance on the student’s computer remain manual checks.
 
 ## Why this app
 
@@ -313,6 +313,8 @@ Final visual/audio acceptance brief: `docs/FINAL_VISUAL_AUDIO_BRIEF.md`.
 - Audio preparation/lifecycle and real-Activity navigation have device checks. CI captures isolated test-screen previews for review; those previews contain only test-installation data.
 - AtlasDatabase remains v3 and cache schema v1. No records, preferences, API contracts or permissions are reset by this update.
 
-Verification: pending this phase's build, JVM tests, real Android media checks and screen review. Audible quality and performance on the student's computer still require a brief listening/interaction check.
+Verification on 27 November 2026: 78 JVM tests and 25 Android 35 device tests passed, with zero failures, errors or skipped tests. App and device-test APK builds succeeded. The device test prepared the actual bundled media, confirmed music playing, paused/resumed it, checked mute/off states and released the player. Home and expanded field-guide screenshots from the real test Activity were reviewed; the initial Learn capture caught its transient loading state, followed by successful field-guide/navigation assertions. These checks do not measure audible quality, long-session performance, large-font layouts or tablet behaviour on the student's hardware.
+
+[Verified Actions run 45956869236](https://github.com/chenshirui71-create/CP3406-Starlit-Atlas/actions/runs/45956869236).
 
 See [Phase 7 steps](docs/PHASE7_START_HERE.md) and [asset origins](docs/ASSET_CREDITS.md).
