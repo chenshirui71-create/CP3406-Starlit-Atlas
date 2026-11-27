@@ -15,6 +15,7 @@ class RoomPredictionRepository(private val api: IssApi, private val database: At
     private val dao = database.predictionDao()
 
     override suspend fun prepare(): PredictionRound {
+        val revision = currentHistoryRevision()
         val sourceTime = clock.millis() / 1000
         val times = listOf(sourceTime - 600, sourceTime, sourceTime + 600)
         val samples = api.positions(times.joinToString(",")).map { it.asModel() }
@@ -23,7 +24,7 @@ class RoomPredictionRepository(private val api: IssApi, private val database: At
         }
         val indexed = samples.associateBy { it.timestampSeconds }
         return PredictionRound(UUID.randomUUID().toString(), indexed.getValue(times[0]),
-            indexed.getValue(times[1]), indexed.getValue(times[2]))
+            indexed.getValue(times[1]), indexed.getValue(times[2]), revision)
     }
 
     override suspend fun save(round: PredictionRound, guess: GeoGuess): PredictionAttempt {
@@ -33,12 +34,14 @@ class RoomPredictionRepository(private val api: IssApi, private val database: At
             guess.latitude, guess.longitude, round.target.latitude, round.target.longitude,
             error, PredictionScoring.points(error))
         return database.withTransaction {
+            if (currentHistoryRevision() != round.historyRevision) throw HistoryClearedException()
             dao.insert(record)
             requireNotNull(dao.find(round.id)).asModel()
         }
     }
 
     override suspend fun find(id: String) = dao.find(id)?.asModel()
+    override suspend fun currentHistoryRevision(): Long = database.historyAdminDao().generation() ?: 0
     override val summary = dao.summary()
     override val recent = dao.recent().map { rows -> rows.map { it.asModel() } }
 }

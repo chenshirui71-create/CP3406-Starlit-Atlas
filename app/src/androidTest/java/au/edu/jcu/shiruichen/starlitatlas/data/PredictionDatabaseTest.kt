@@ -31,7 +31,7 @@ class PredictionDatabaseTest {
             old.learningDao().insertAnswers(listOf(AnswerEntity("old-round", "q", 0, "Question", "A", "A", "Why", true)))
         } finally { old.close() }
         val upgraded = Room.databaseBuilder(context, AtlasDatabase::class.java, name)
-            .addMigrations(AtlasDatabase.MIGRATION_1_2).build()
+            .addMigrations(*AtlasDatabase.MIGRATIONS).build()
         try {
             assertEquals(1, upgraded.learningDao().observeSummary().first().attempts)
             assertEquals(3, upgraded.learningDao().observeSummary().first().correct)

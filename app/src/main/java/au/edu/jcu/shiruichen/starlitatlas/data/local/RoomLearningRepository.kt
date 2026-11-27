@@ -45,12 +45,14 @@ class RoomLearningRepository @Inject constructor(private val database: AtlasData
         require(byId.size == ids.size) { "Some saved questions are unavailable." }
         return ids.map { byId.getValue(it).asModel() }
     }
-    override suspend fun saveAttempt(sessionId: String, topic: LearningTopic, difficulty: Difficulty, selections: List<QuizSelection>, durationSeconds: Long) {
+    override suspend fun currentHistoryRevision(): Long = database.historyAdminDao().generation() ?: 0
+    override suspend fun saveAttempt(sessionId: String, topic: LearningTopic, difficulty: Difficulty, selections: List<QuizSelection>, durationSeconds: Long, expectedRevision: Long) {
         require(sessionId.isNotBlank() && durationSeconds >= 0)
         val questions = restoreQuestions(selections.map { it.questionId })
         require(questions.all { it.topic == topic && it.difficulty == difficulty })
         val score = QuizScoring.grade(questions, selections)
         database.withTransaction {
+            if (currentHistoryRevision() != expectedRevision) throw HistoryClearedException()
             val inserted = dao.insertAttempt(AttemptEntity(sessionId, topic, difficulty, System.currentTimeMillis(), score.total, score.correct, durationSeconds))
             // Repeated taps/recreation use the same session ID and cannot double-count a round.
             if (inserted != -1L) dao.insertAnswers(score.answers.mapIndexed { position, answer ->

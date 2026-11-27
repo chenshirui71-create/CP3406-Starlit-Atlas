@@ -8,6 +8,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
+import kotlinx.coroutines.flow.Flow
 
 /** Disposable weather cache is separate from durable learning records. */
 @Entity(tableName = "weather_cache")
@@ -15,6 +16,7 @@ data class SkyCacheEntity(@PrimaryKey val cityId: String, val fetchedAtMillis: L
 
 @Dao
 interface SkyCacheDao {
+    @Query("SELECT COUNT(*) FROM weather_cache") fun observeCount(): Flow<Int>
     @Query("SELECT * FROM weather_cache WHERE cityId = :cityId") suspend fun get(cityId: String): SkyCacheEntity?
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun put(row: SkyCacheEntity)
     @Query("DELETE FROM weather_cache WHERE fetchedAtMillis < :cutoff") suspend fun prune(cutoff: Long)

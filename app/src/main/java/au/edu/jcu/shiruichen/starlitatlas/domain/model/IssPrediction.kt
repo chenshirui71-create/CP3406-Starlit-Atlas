@@ -12,9 +12,11 @@ data class GeoGuess(val latitude: Double, val longitude: Double) {
 }
 
 @Serializable
-data class PredictionRound(val id: String, val earlier: IssPosition, val current: IssPosition, val target: IssPosition) {
+data class PredictionRound(val id: String, val earlier: IssPosition, val current: IssPosition, val target: IssPosition,
+    val historyRevision: Long = 0) {
     init {
         require(id.isNotBlank())
+        require(historyRevision >= 0)
         require(current.timestampSeconds - earlier.timestampSeconds == 600L)
         require(target.timestampSeconds - current.timestampSeconds == 600L)
     }
