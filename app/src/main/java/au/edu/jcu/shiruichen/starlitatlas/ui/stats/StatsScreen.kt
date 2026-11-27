@@ -1,5 +1,9 @@
 package au.edu.jcu.shiruichen.starlitatlas.ui.stats
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.*
@@ -27,7 +31,7 @@ fun StatsScreen(modifier: Modifier = Modifier, viewModel: StatsViewModel = hiltV
         }
         when {
             state.loading -> CircularProgressIndicator()
-            state.error -> { Text("Progress could not be loaded."); Button(onClick = viewModel::retry) { Text("Retry") } }
+            state.error -> { Text("Progress could not be loaded."); AtlasButton(onClick = viewModel::retry) { Text("Retry") } }
             showPredictions -> {
                 if (state.predictionSummary.attempts == 0) {
                     ParchmentCard(title = "Your next challenge") {
@@ -51,6 +55,19 @@ fun StatsScreen(modifier: Modifier = Modifier, viewModel: StatsViewModel = hiltV
                 Text("Complete a practice round in Learn. Your scores will stay on this device.")
             }
             else -> {
+                Box(Modifier.fillMaxWidth().height(150.dp),contentAlignment=Alignment.Center) {
+                    val accent=MaterialTheme.colorScheme.secondary
+                    val ring=MaterialTheme.colorScheme.outlineVariant
+                    val accuracy=state.summary.accuracy ?: 0
+                    Canvas(Modifier.size(136.dp)) {
+                        drawCircle(ring,style=Stroke(8.dp.toPx()))
+                        drawArc(accent,-90f,accuracy*3.6f,false,style=Stroke(8.dp.toPx()))
+                    }
+                    Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                        Text("$accuracy%",style=MaterialTheme.typography.headlineLarge)
+                        Text("Practice accuracy",style=MaterialTheme.typography.labelSmall)
+                    }
+                }
                 ParchmentCard(title = "Completed practice") {
                     Text("${state.summary.attempts} rounds · ${state.summary.questions} questions")
                     Text("Accuracy: ${state.summary.accuracy ?: 0}%")

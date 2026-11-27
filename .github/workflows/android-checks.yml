@@ -92,7 +92,7 @@ jobs:
           disable-animations: true
           disable-spellchecker: true
           emulator-boot-timeout: 300
-          script: ./gradlew --no-daemon connectedDebugAndroidTest
+          script: bash tools/run_device_checks.sh
       - name: Summarise device test results
         if: always()
         run: |

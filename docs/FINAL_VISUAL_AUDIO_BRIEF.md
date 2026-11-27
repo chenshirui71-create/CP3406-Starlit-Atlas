@@ -1,7 +1,7 @@
 # Final visual and audio acceptance brief
 
-The current app is a functional prototype, not the final presentation. The student reported:
-1. Requested audio is not present (preferences currently do not play sounds).
+This brief records the functional prototype through Phase 6. Phase 7 implements the visual/audio changes; the checks below still require actual screen review and listening. The student originally reported:
+1. Requested audio is not present (through Phase 6, preferences did not play sounds).
 2. Backgrounds and buttons do not yet match the reference style.
 3. Text-heavy pages and a lack of imagery do not engage secondary school students.
 

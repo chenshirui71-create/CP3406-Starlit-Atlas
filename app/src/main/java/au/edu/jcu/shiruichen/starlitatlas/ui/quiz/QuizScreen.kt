@@ -24,21 +24,24 @@ fun QuizScreen(onBack: () -> Unit, onCompleted: (String) -> Unit, viewModel: Qui
 /** Stateless content also exercised by Compose interaction tests. */
 @Composable
 fun QuizContent(state: QuizUiState, onChoose: (Int) -> Unit, onNext: () -> Unit, onRetry: () -> Unit, onBack: () -> Unit) {
+    val audio=au.edu.jcu.shiruichen.starlitatlas.audio.LocalAtlasAudio.current
     StudyPage {
         TextButton(onClick = onBack, enabled = !state.saving) { Text("Back to learning") }
         when {
             state.loading -> { CircularProgressIndicator(); Text("Preparing your round…") }
-            state.questions.isEmpty() -> { Text(state.error ?: "This round is unavailable."); Button(onClick = onRetry) { Text("Retry") } }
+            state.questions.isEmpty() -> { Text(state.error ?: "This round is unavailable."); AtlasButton(onClick = onRetry) { Text("Retry") } }
             else -> {
                 val q = state.questions[state.index]
                 val selected = state.answers[state.index]
                 Text("Question ${state.index + 1} of ${state.questions.size}", style = MaterialTheme.typography.titleMedium)
+                SkyArtwork(q.objectId,Modifier.fillMaxWidth().height(128.dp))
+                ArtworkNote()
                 Text(q.prompt, style = MaterialTheme.typography.headlineSmall)
                 Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     q.options.forEachIndexed { index, label ->
                         Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
                             Row(Modifier.fillMaxWidth().selectable(selected = selected == index, enabled = selected == -1 && !state.saving,
-                                onClick = { onChoose(index) }, role = Role.RadioButton).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                onClick = { audio.play(if(index==q.correctIndex) au.edu.jcu.shiruichen.starlitatlas.audio.AudioCue.CORRECT else au.edu.jcu.shiruichen.starlitatlas.audio.AudioCue.REFLECT); onChoose(index) }, role = Role.RadioButton).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 RadioButton(selected = selected == index, onClick = null)
                                 Text(label, modifier = Modifier.weight(1f))
                             }
@@ -53,7 +56,7 @@ fun QuizContent(state: QuizUiState, onChoose: (Int) -> Unit, onNext: () -> Unit,
                     }
                 }
                 state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-                Button(onClick = onNext, enabled = selected >= 0 && !state.saving, modifier = Modifier.fillMaxWidth()) {
+                AtlasButton(onClick = onNext, enabled = selected >= 0 && !state.saving, modifier = Modifier.fillMaxWidth()) {
                     Text(if (state.saving) "Saving…" else if (state.index == state.questions.lastIndex) "Finish" else "Next question")
                 }
                 Text("Leaving early does not record an incomplete round.", style = MaterialTheme.typography.bodySmall)

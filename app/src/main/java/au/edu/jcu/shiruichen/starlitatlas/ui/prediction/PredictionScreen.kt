@@ -1,5 +1,6 @@
 package au.edu.jcu.shiruichen.starlitatlas.ui.prediction
 
+import au.edu.jcu.shiruichen.starlitatlas.ui.components.AtlasButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -19,6 +20,8 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import au.edu.jcu.shiruichen.starlitatlas.domain.model.*
 import au.edu.jcu.shiruichen.starlitatlas.ui.components.StudyPage
+import au.edu.jcu.shiruichen.starlitatlas.ui.components.SkyArtwork
+import au.edu.jcu.shiruichen.starlitatlas.ui.components.ArtworkNote
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -42,9 +45,10 @@ fun PredictionContent(state: PredictionUiState, onStart: () -> Unit,
     val editable = !busy && state.record == null && state.round != null
     StudyPage {
         TextButton(onClick = onBack, enabled = !state.saving) { Text("Back") }
+        if(state.round==null) { SkyArtwork("iss",Modifier.fillMaxWidth().height(120.dp)); ArtworkNote() }
         Text("Where next?", style = MaterialTheme.typography.headlineLarge)
         Text("Predict the ISS ground position 10 minutes after the blue sample.")
-        Button(onClick = onStart, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
+        AtlasButton(onClick = onStart, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
             Text(if (state.loading) "Preparing…" else if (state.round == null) "Start online challenge" else "New round")
         }
         if (state.round == null) Text("This connects to wheretheiss.at, which sees your IP and normal request details. " +
@@ -58,7 +62,7 @@ fun PredictionContent(state: PredictionUiState, onStart: () -> Unit,
             Text("Target time: ${time.format(Instant.ofEpochSecond(round.target.timestampSeconds))}")
             Text("Tap the grid to place your guess. The grey marker is 10 minutes before the blue one.")
             PredictionGrid(round, state.guess, reveal = state.record != null, enabled = editable, onChoose = onChoose)
-            Text("Grey: earlier • Blue: start • Amber: your guess • Green: forecast after submission",
+            Text("Grey dot: earlier • Blue ring: start • Amber cross: guess • Green diamond: forecast",
                 style = MaterialTheme.typography.labelMedium)
             state.guess?.let { Text(String.format(Locale.ENGLISH, "Your guess: %.2f° latitude, %.2f° longitude", it.latitude, it.longitude)) }
             OutlinedButton(onClick = { manual = !manual }) {
@@ -72,7 +76,7 @@ fun PredictionContent(state: PredictionUiState, onStart: () -> Unit,
                 OutlinedButton(onClick = { onChoose(latitude.toDoubleOrNull() ?: Double.NaN, longitude.toDoubleOrNull() ?: Double.NaN) },
                     enabled = editable) { Text("Use coordinates") }
             }
-            Button(onClick = onSubmit, enabled = editable && state.guess != null, modifier = Modifier.fillMaxWidth()) {
+            AtlasButton(onClick = onSubmit, enabled = editable && state.guess != null, modifier = Modifier.fillMaxWidth()) {
                 Text(if (state.saving) "Saving…" else "Check and save")
             }
             state.record?.let { record ->
@@ -118,7 +122,7 @@ private fun PredictionGrid(round: PredictionRound, guess: GeoGuess?, reveal: Boo
                 val current = point(round.current.latitude, round.current.longitude)
                 if (abs(round.earlier.longitude - round.current.longitude) <= 180) drawLine(earlier, old, current, 2.dp.toPx())
                 drawCircle(earlier, 4.dp.toPx(), old)
-                drawCircle(start, 7.dp.toPx(), current)
+                drawCircle(start, 7.dp.toPx(), current, style=Stroke(2.dp.toPx()))
                 guess?.let {
                     val p = point(it.latitude, it.longitude)
                     drawCircle(chosen, 10.dp.toPx(), p, style = Stroke(2.dp.toPx()))
@@ -127,7 +131,11 @@ private fun PredictionGrid(round: PredictionRound, guess: GeoGuess?, reveal: Boo
                 if (reveal) {
                     val p = point(round.target.latitude, round.target.longitude)
                     drawCircle(answer.copy(alpha = 0.25f), 16.dp.toPx(), p)
-                    drawCircle(answer, 6.dp.toPx(), p)
+                    val d=7.dp.toPx()
+                    val diamond=androidx.compose.ui.graphics.Path().apply {
+                        moveTo(p.x,p.y-d);lineTo(p.x+d,p.y);lineTo(p.x,p.y+d);lineTo(p.x-d,p.y);close()
+                    }
+                    drawPath(diamond,answer)
                 }
             }
         }

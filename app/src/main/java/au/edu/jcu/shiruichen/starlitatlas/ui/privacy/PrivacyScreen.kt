@@ -1,5 +1,6 @@
 package au.edu.jcu.shiruichen.starlitatlas.ui.privacy
 
+import au.edu.jcu.shiruichen.starlitatlas.ui.components.AtlasButton
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -63,7 +64,7 @@ fun PrivacyContent(state: PrivacyUiState, onRetry: () -> Unit, onDeleteHistory: 
         Text("Location access: not used. This app does not request GPS or background-location permission.")
         OutlinedButton(onClick = onAppSettings, enabled = !state.deleting) { Text("Review Android app settings") }
         if (settingsError) Text("Android app settings could not be opened on this device.")
-        Button(onClick = { confirm = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+        AtlasButton(onClick = { confirm = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
             Text("Delete learning history")
         }
         Text("Removes saved quiz rounds, answers and ISS challenge results. Ends unfinished rounds. Keeps the bundled guide, questions, preferences and weather cache.", style = MaterialTheme.typography.bodySmall)

@@ -6,7 +6,7 @@ practise reading the sky, all while the app demonstrates privacy-respecting desi
 
 **Author:** Shirui Chen (15030262)  
 **Course:** CP3406 Assessment 3, Education App  
-**Status:** Phase 6 (v0.6.0): offline learning, city sky forecasts, an interactive ISS prediction challenge and scoped privacy/data controls. Final visual design, illustrations and audio are not implemented yet.
+**Status:** Phase 7 (v0.7.0): illustrated discovery screens, schematic learning art, luminous primary actions, efficient starfield rendering and real bundled audio playback. Build/device verification is pending for this phase.
 
 ## Why this app
 
@@ -81,7 +81,7 @@ Run the tests:
 - [ ] Full-orbit exploration and richer visual learning content
 - [x] Tonight's sky for Singapore/Brisbane city presets, with Room weather cache
 - [ ] City search or optional approximate device-location input (not implemented)
-- [ ] Sound effects and ambient audio
+- [x] Bundled original sound effects and opt-in ambient audio, lifecycle and audio-focus handling
 - [x] Privacy & data: location-not-used disclosure, network-field explanations, stored counts, confirmed learning-history deletion and separate weather-cache clearing
 - [ ] Optional future input methods and broader preference-reset controls (not part of the current deletion scope)
 
@@ -96,7 +96,7 @@ Run the tests:
 - Online disclosures list chosen public-city coordinates/forecast fields or satellite sample times/units. Providers see IP metadata. Local deletion does not erase provider logs and is not a secure-erasure guarantee.
 - New checks cover cancellation/confirmation, count failures, duplicate confirmation, rollback on failed deletion, preserved migrations and rejected stale drafts. Verified on 27 November 2026: 70 JVM tests and 23 Android 35 device tests passed, with zero failures, errors or skipped tests. The app and device-test APKs built successfully.
 
-See [Phase 6 checking steps](docs/PHASE6_START_HERE.md). Illustrations, richer visual hierarchy, button feedback and actual audio playback remain the next dedicated phase.
+See [Phase 6 checking steps](docs/PHASE6_START_HERE.md). Those visual/audio changes are implemented in Phase 7 below. Physical-device/emulator listening and performance checks are still required.
 
 ## Credits and licences
 
@@ -108,7 +108,7 @@ See [Phase 6 checking steps](docs/PHASE6_START_HERE.md). Illustrations, richer v
 ## AI assistance
 
 Generative AI (Claude and ChatGPT) assisted with planning, code and test drafts for this project. Its use is recorded in the
-separately submitted Declaration of AI-Generated Material.
+separately submitted Declaration of AI-Generated Material. Phase 7 also uses an AI-generated decorative hero illustration and AI-assisted procedural illustration/audio code; see `docs/ASSET_CREDITS.md`.
 
 ## Phase 2: what is implemented
 
@@ -300,3 +300,19 @@ Final visual/audio acceptance brief: `docs/FINAL_VISUAL_AUDIO_BRIEF.md`.
 ### Verified Phase 6 checkpoint
 
 [GitHub Actions run 45949928085](https://github.com/chenshirui71-create/CP3406-Starlit-Atlas/actions/runs/45949928085) passed both jobs on 27 November 2026. The two quiz route/deletion checks run on real Android rather than JVM framework stubs. Automated tests use isolated databases; visual, audio and full navigation checks on the student device remain separate.
+
+## Phase 7: illustrated discovery and real audio
+
+- Image-led Home with compact destination tiles, a bundled decorative hero and an adaptive centred page. No new image/font server request is made.
+- Learn shows one selected practice topic at a time. Illustrated field-guide entries expand on request. All 24 questions, answer explanations and source links remain available.
+- Original Compose teaching schematics cover the eight guide entries, planet comparisons and the ISS. They are labelled schematic/not to scale; star-pattern drawings are illustrative and not official sky maps. Decorative Moon art is not a tonight-phase prediction.
+- Primary actions use a restrained gradient outline and a pressed state. ISS prediction markers differ by shape as well as colour. Progress visualises actual practice accuracy, not mastery or invented achievements.
+- The static sky layer caches its gradients. Only 64 dust points update at 10 Hz while the Activity is resumed; Calm mode stops this and navigation/press scaling. Native system control feedback remains available.
+- Four locally synthesised effects play for primary actions, correct answers, reflective feedback and returning from the result page. Sound effects and opt-in ambient music use the saved volume. Settings includes Test sound and playback status.
+- Music uses asynchronous MediaPlayer preparation and Android audio focus. It pauses on transient loss, stops playing outside the resumed Activity, and requires a music-toggle action after permanent focus loss/denial. SoundPool effects are short and foreground-only. One root owner releases both on disposal/rotation; navigation does not create extra players.
+- Audio preparation/lifecycle and real-Activity navigation have device checks. CI captures isolated test-screen previews for review; those previews contain only test-installation data.
+- AtlasDatabase remains v3 and cache schema v1. No records, preferences, API contracts or permissions are reset by this update.
+
+Verification: pending this phase's build, JVM tests, real Android media checks and screen review. Audible quality and performance on the student's computer still require a brief listening/interaction check.
+
+See [Phase 7 steps](docs/PHASE7_START_HERE.md) and [asset origins](docs/ASSET_CREDITS.md).

@@ -1,12 +1,12 @@
 package au.edu.jcu.shiruichen.starlitatlas.ui.iss
 
+import au.edu.jcu.shiruichen.starlitatlas.ui.components.AtlasButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +16,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import au.edu.jcu.shiruichen.starlitatlas.ui.components.DetailPanel
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -29,6 +32,9 @@ import au.edu.jcu.shiruichen.starlitatlas.domain.model.IssPosition
 import au.edu.jcu.shiruichen.starlitatlas.domain.model.LatitudeRegion
 import au.edu.jcu.shiruichen.starlitatlas.ui.components.ParchmentCard
 import au.edu.jcu.shiruichen.starlitatlas.ui.components.StudyPage
+import au.edu.jcu.shiruichen.starlitatlas.ui.components.SkyArtwork
+import au.edu.jcu.shiruichen.starlitatlas.ui.components.ArtworkNote
+import androidx.compose.foundation.layout.height
 import au.edu.jcu.shiruichen.starlitatlas.ui.theme.ParchmentInk
 import java.time.Instant
 import java.time.ZoneOffset
@@ -49,20 +55,20 @@ fun IssContent(
     onBack: () -> Unit,
     onPrediction: () -> Unit = {}
 ) {
+    var notes by rememberSaveable { mutableStateOf(false) }
     StudyPage {
         TextButton(onClick = onBack) { Text("Back") }
+        if(state.position==null) { SkyArtwork("iss",Modifier.fillMaxWidth().height(112.dp)); ArtworkNote() }
         Text("ISS Lab", style = MaterialTheme.typography.headlineLarge)
         Text("Find the station. Read the coordinates. Learn something new.")
         OutlinedButton(onClick = onPrediction, enabled = !state.loading) { Text("Try the prediction challenge") }
         if (state.position == null) {
             ParchmentCard(title = "Choose to connect") {
-                Text("This activity requests the space station's position from wheretheiss.at. " +
-                    "The provider receives your IP address and normal request details. " +
-                    "We send no user location, account or learning records.")
+                Text("Connect to wheretheiss.at for a station snapshot. It receives your IP and request metadata. We send no user location or learning records.")
                 Text("The offline field guide and quizzes work without this connection.")
             }
         }
-        Button(onClick = onRefresh, enabled = !state.loading, modifier = Modifier.fillMaxWidth()) {
+        AtlasButton(onClick = onRefresh, enabled = !state.loading, modifier = Modifier.fillMaxWidth()) {
             Text(if (state.loading) "Connecting…" else if (state.position == null) "Get ISS position" else "Refresh snapshot")
         }
         if (state.loading) CircularProgressIndicator()
@@ -105,11 +111,13 @@ fun IssContent(
                 Text("Exploration only: this activity is not added to quiz statistics.")
             }
         }
+        DetailPanel("Snapshot notes & source",notes,{notes=!notes}) {
         Text("Snapshots are reused for 30 seconds. Refresh later for a newer position; there is no background polling.",
             style = MaterialTheme.typography.bodySmall)
         Text("Source: wheretheiss.at • https://wheretheiss.at/w/developer", style = MaterialTheme.typography.bodySmall)
         Text("This grid is not a terrain map. A position above an area does not mean the ISS is visible there. " +
-            "Visibility also depends on lighting, the horizon and local conditions.", style = MaterialTheme.typography.bodySmall)
+            "Visibility also depends on lighting, the horizon and local conditions.", style = MaterialTheme.typography.bodySmall)        }
+
     }
 }
 

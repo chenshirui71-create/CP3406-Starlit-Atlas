@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import au.edu.jcu.shiruichen.starlitatlas.domain.model.Difficulty
+import au.edu.jcu.shiruichen.starlitatlas.audio.*
 
 /** Preferences for motion, sound and difficulty. Links to the privacy and data control screen. */
 @Composable
@@ -41,6 +42,7 @@ fun SettingsScreen(
     onPrivacy: () -> Unit = {}
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val audio=LocalAtlasAudio.current
     // The slider keeps its own value while dragging and saves once when the drag ends.
     var sliderValue by remember(settings.volume) { mutableFloatStateOf(settings.volume) }
 
@@ -63,7 +65,7 @@ fun SettingsScreen(
         )
         SettingSwitchRow(
             title = "Sound effects",
-            description = "Soft tones when you answer or earn a badge.",
+            description = "Soft tones for answers, primary actions and finishing a round.",
             checked = settings.soundEffects,
             onCheckedChange = viewModel::setSoundEffects
         )
@@ -87,6 +89,9 @@ fun SettingsScreen(
             )
         }
 
+        Text(audio.status,style=MaterialTheme.typography.bodyMedium)
+        OutlinedButton(onClick={audio.play(AudioCue.CORRECT)},enabled=settings.soundEffects && settings.volume>0f) {Text("Test sound")}
+        Text("Bundled original audio • no streaming. Music pauses when you leave the app. After another app takes audio focus, toggle music to resume.",style=MaterialTheme.typography.bodySmall)
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(text = "Difficulty", style = MaterialTheme.typography.titleMedium)
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {

@@ -1,9 +1,9 @@
 package au.edu.jcu.shiruichen.starlitatlas.ui.sky
 
+import au.edu.jcu.shiruichen.starlitatlas.ui.components.AtlasButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -70,7 +70,7 @@ fun SkyContent(state: SkyUiState, onSelect: (SkyCity) -> Unit, onLoad: () -> Uni
         }
         Text("Open-Meteo receives the selected city-area coordinates and normal request metadata, " +
             "including your IP address. We do not use GPS or send quiz records. Choosing a city alone does not connect.")
-        Button(onClick = onLoad, enabled = !state.loading, modifier = Modifier.fillMaxWidth()) {
+        AtlasButton(onClick = onLoad, enabled = !state.loading, modifier = Modifier.fillMaxWidth()) {
             Text(if (state.loading) "Loading…" else "Load tonight's forecast")
         }
         if (state.loading) CircularProgressIndicator()

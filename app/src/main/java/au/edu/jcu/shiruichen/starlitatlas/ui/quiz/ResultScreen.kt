@@ -28,6 +28,6 @@ fun ResultScreen(onDone: () -> Unit, viewModel: ResultViewModel = hiltViewModel(
                 }
             }
         }
-        Button(onClick = onDone) { Text("Back to learning") }
+        AtlasButton(onClick = onDone, cue = au.edu.jcu.shiruichen.starlitatlas.audio.AudioCue.COMPLETE) { Text("Back to learning") }
     }
 }
