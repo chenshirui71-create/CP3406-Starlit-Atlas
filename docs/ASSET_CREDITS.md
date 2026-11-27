@@ -1,0 +1,20 @@
+# Visual and audio origins
+
+## Decorative hero
+
+File: `app/src/main/res/drawable-nodpi/atlas_cosmic_hero.webp`.
+Generated with OpenAI's built-in image generation on 27 November 2026, then resized/compressed for bundling. It is an imagined decorative scene, not an astronomical photograph, visibility forecast or scientific sky map. No third-party photograph was supplied as an input.
+
+Prompt: “Use case: stylized-concept. Asset type: bundled landscape hero illustration for Starlit Atlas, a secondary-school astronomy learning app. Create a wide 16:9 illustration with a quiet, mysterious retro celestial-atlas meets dreamlike stardust and subtle future technology aesthetic, sophisticated rather than cartoon. Near-black navy space (#05060F, #0B1026), a sweeping luminous river of tiny white and subtly rainbow-tinted particles, faint antique engraved orbital arcs, delicate four-point stars, an immense softly lit planetary crescent towards the right, and one tiny solitary human silhouette on a dark ridge near the bottom to convey cosmic scale. Restrained lavender, mint/aurora cyan, amber highlights. Rich atmospheric illustration, exquisite fine grain, convincing depth, mostly dark negative space towards the upper left. This is decorative imagined space art, not a scientific sky map. No text, letters, numbers, logos, watermarks, UI, panels or borders.”
+
+## Teaching schematics
+
+`SkyArtwork.kt` draws project-specific schematics with Compose Canvas and AI-assisted code. They use no external image assets. Star connections and region outlines are illustrative, not named constellations or official IAU borders. Planet appearances, orbit layouts and sizes are schematic, not to scale; guide text links to the relevant IAU/NASA explanations. The station is a simplified drawing, not a spacecraft engineering diagram. Decorative crescent art is not tied to the actual forecast phase.
+
+## Audio
+
+`app/src/main/res/raw/atlas_ambient.ogg`, `atlas_tap.wav`, `atlas_correct.wav`, `atlas_reflect.wav`, `atlas_complete.wav` are original procedural synthesis from `tools/synthesise_audio.py` (AI-assisted project code). No third-party music, recorded samples, voices or recordings are used. The generator uses sine tones, harmonic partials, envelopes and slow modulation; ffmpeg encodes the ambience as Ogg Vorbis. Generation dependencies: numpy and ffmpeg; the Android app does not need either and never streams these files.
+
+## Existing credits
+
+Bundled Cormorant Garamond and Space Mono fonts retain their SIL OFL files in `docs/licenses`. Weather/ISS sources and weather-data attribution remain in README and in-app notes. No NASA/APOD image has been downloaded or represented as implemented in this phase.
