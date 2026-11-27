@@ -3,17 +3,14 @@ package au.edu.jcu.shiruichen.starlitatlas.ui.quiz
 import androidx.lifecycle.SavedStateHandle
 import au.edu.jcu.shiruichen.starlitatlas.data.repository.LearningRepository
 import au.edu.jcu.shiruichen.starlitatlas.domain.model.*
-import au.edu.jcu.shiruichen.starlitatlas.util.MainDispatcherRule
+import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
-import org.junit.Rule
 import org.junit.Test
 
 class QuizDeletionTest {
-    @get:Rule val main = MainDispatcherRule()
 
-    @Test fun `cleared history ends the old quiz instead of retrying with a new revision`() = runTest {
+    @Test fun `cleared history ends the old quiz instead of retrying with a new revision`() = onMain {
         val repository = FakeLearning()
         val vm = QuizViewModel(repository, SavedStateHandle(mapOf("topic" to "PLANETS", "difficulty" to "EASY")))
         assertEquals(4, vm.state.value.questions.size)
@@ -26,13 +23,16 @@ class QuizDeletionTest {
         assertEquals(0, repository.saved)
     }
 
-    @Test fun `new quiz after clearing uses the current revision`() = runTest {
+    @Test fun `new quiz after clearing uses the current revision`() = onMain {
         val repository = FakeLearning().apply { revision = 1 }
         val vm = QuizViewModel(repository, SavedStateHandle(mapOf("topic" to "PLANETS", "difficulty" to "EASY")))
         repeat(4) { vm.choose(0); vm.next() }
         assertEquals(1, repository.saved)
         assertNotNull(vm.state.value.completedId)
     }
+
+    // Route decoding uses Android Bundle/NavType; exercise real Android instead of JVM stubs.
+    private fun onMain(block: () -> Unit) = InstrumentationRegistry.getInstrumentation().runOnMainSync(block)
 
     private class FakeLearning : LearningRepository {
         var revision = 0L; var saved = 0
