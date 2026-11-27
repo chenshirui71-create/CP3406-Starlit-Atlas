@@ -1,5 +1,6 @@
 package au.edu.jcu.shiruichen.starlitatlas.ui.privacy
 
+import au.edu.jcu.shiruichen.starlitatlas.ui.components.AtlasHeader
 import au.edu.jcu.shiruichen.starlitatlas.ui.components.AtlasButton
 import android.content.Intent
 import android.net.Uri
@@ -41,8 +42,7 @@ fun PrivacyContent(state: PrivacyUiState, onRetry: () -> Unit, onDeleteHistory: 
     val enabled = !state.loading && !state.deleting
     StudyPage {
         TextButton(onClick = onBack, enabled = !state.deleting) { Text("Back") }
-        Text("Privacy & data", style = MaterialTheme.typography.headlineLarge)
-        Text("Your learning stays on this device. Online activities are optional.")
+        AtlasHeader("Privacy & data","IV-A","Your learning stays on this device. Online activities are optional.","instrument")
         if (state.loading || state.deleting) CircularProgressIndicator()
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error); TextButton(onClick = onRetry, enabled = !state.deleting) { Text("Retry data check") } }
         state.message?.let { Text(it) }
@@ -64,7 +64,7 @@ fun PrivacyContent(state: PrivacyUiState, onRetry: () -> Unit, onDeleteHistory: 
         Text("Location access: not used. This app does not request GPS or background-location permission.")
         OutlinedButton(onClick = onAppSettings, enabled = !state.deleting) { Text("Review Android app settings") }
         if (settingsError) Text("Android app settings could not be opened on this device.")
-        AtlasButton(onClick = { confirm = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
+        AtlasButton(onClick = { confirm = true }, enabled = enabled, danger = true, modifier = Modifier.fillMaxWidth()) {
             Text("Delete learning history")
         }
         Text("Removes saved quiz rounds, answers and ISS challenge results. Ends unfinished rounds. Keeps the bundled guide, questions, preferences and weather cache.", style = MaterialTheme.typography.bodySmall)

@@ -6,7 +6,7 @@ practise reading the sky, all while the app demonstrates privacy-respecting desi
 
 **Author:** Shirui Chen (15030262)  
 **Course:** CP3406 Assessment 3, Education App  
-**Status:** Phase 7 (v0.7.0): illustrated discovery screens, schematic learning art, luminous primary actions, efficient starfield rendering and real bundled audio playback. Build and Android device checks passed. Audible quality and performance on the student’s computer remain manual checks.
+**Status:** Phase 8 (v0.8.0): Scheme B “Orbital Atlas” across every destination, with an engraved observatory dock/rail, true-data progress widgets and grouped settings. Verification is pending for this phase.
 
 ## Why this app
 
@@ -37,8 +37,7 @@ di/        Hilt modules
 ```
 
 - **State:** each screen has a ViewModel exposing a `StateFlow`; UI collects it with lifecycle awareness.
-- **Navigation:** Navigation Compose with type-safe routes and an adaptive bar/rail
-  (`NavigationSuiteScaffold`) that adapts to phones, tablets and foldables.
+- **Navigation:** Navigation Compose with type-safe routes and a custom labelled observatory dock/rail. The dock becomes a rail at 600dp; pages use a centred width limit and large-font widget stacking.
 - **Storage:** Room for learning data and statistics, DataStore for preferences.
 
 ## Privacy and ethics design
@@ -318,3 +317,19 @@ Verification on 27 November 2026: 78 JVM tests and 25 Android 35 device tests pa
 [Verified Actions run 45956869236](https://github.com/chenshirui71-create/CP3406-Starlit-Atlas/actions/runs/45956869236).
 
 See [Phase 7 steps](docs/PHASE7_START_HERE.md) and [asset origins](docs/ASSET_CREDITS.md).
+
+## Phase 8: Scheme B / Orbital Atlas
+
+User-selected direction: retro observatory journal, antique gold line work, warm ivory text, indigo chart panels, engraved scales and custom instrument glyphs. The decorative Home hero remains bundled. The design is implemented with Compose drawing and components; the earlier A–D concept sheet is not an app screenshot or a source of statistical values.
+
+- All ten destinations share the visual system: Home, Learn (including field guide), Progress, Settings, quiz, saved result, ISS Lab, prediction challenge, sky forecast and Privacy & data.
+- `AtlasPanel`, `AtlasHeader`, `AtlasGlyph`, `AtlasGauge` and `AtlasPair` unify frames, section identity and responsive layout. Primary actions use warm instrument labels; secondary actions remain outlined; destructive confirmation entry has a distinct warm-red edge.
+- The four labelled navigation instruments are compass, sky chart, orbit and instrument dial. The 600dp layout keeps them in a scrollable rail. Route restoration and saved drafts still use the existing Navigation Compose routes.
+- Progress reads existing complete Room summaries. It presents actual practice accuracy, rounds, session duration (including pauses), ISS best score and forecast error. No-history values show a dash rather than invented zero-percent accuracy or a sample score. Topic bars use actual counts; recent records are explicitly recent, not a fabricated complete weekly trend or mastery score.
+- Settings groups sound/volume, motion, difficulty and privacy. At large font sizes, widget pairs and difficulty choices stack for readability. Audio playback ownership/focus/lifecycle code is unchanged.
+- The starfield retains the Phase 7 resumed-only 10Hz/64-point policy; ornamentation is static. No new image service, animation loop, permission, analytics or network request is introduced by the theme.
+- Schema versions remain learning v3 and weather cache v1; all existing settings keys, learning rules and API contracts are preserved.
+
+Verification: pending JVM/build/device checks and review of actual screen captures, including a complete quiz-to-result-to-progress journey and landscape navigation. Additional device tests cover empty/real data widgets and 1.6x font-size reachability.
+
+See [Phase 8 checking steps](docs/PHASE8_START_HERE.md). Planned APOD, full-orbit exploration, trajectory/privacy experiments, badges/streaks and city search remain unimplemented; this theme update does not mark them complete.

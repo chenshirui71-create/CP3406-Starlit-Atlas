@@ -1,5 +1,7 @@
 package au.edu.jcu.shiruichen.starlitatlas.ui.quiz
 
+import androidx.compose.foundation.BorderStroke
+import au.edu.jcu.shiruichen.starlitatlas.ui.theme.*
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
@@ -27,6 +29,7 @@ fun QuizContent(state: QuizUiState, onChoose: (Int) -> Unit, onNext: () -> Unit,
     val audio=au.edu.jcu.shiruichen.starlitatlas.audio.LocalAtlasAudio.current
     StudyPage {
         TextButton(onClick = onBack, enabled = !state.saving) { Text("Back to learning") }
+        AtlasHeader("Sky practice","II-A","Observe, choose, then explore the explanation.","chart")
         when {
             state.loading -> { CircularProgressIndicator(); Text("Preparing your round…") }
             state.questions.isEmpty() -> { Text(state.error ?: "This round is unavailable."); AtlasButton(onClick = onRetry) { Text("Retry") } }
@@ -39,7 +42,9 @@ fun QuizContent(state: QuizUiState, onChoose: (Int) -> Unit, onNext: () -> Unit,
                 Text(q.prompt, style = MaterialTheme.typography.headlineSmall)
                 Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     q.options.forEachIndexed { index, label ->
-                        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
+                        Surface(shape = MaterialTheme.shapes.medium,
+                            color = if(selected==index) MaterialTheme.colorScheme.primaryContainer else AtlasPanelInk,
+                            border=BorderStroke(1.dp,if(selected==index)AtlasGold else AtlasLine)) {
                             Row(Modifier.fillMaxWidth().selectable(selected = selected == index, enabled = selected == -1 && !state.saving,
                                 onClick = { audio.play(if(index==q.correctIndex) au.edu.jcu.shiruichen.starlitatlas.audio.AudioCue.CORRECT else au.edu.jcu.shiruichen.starlitatlas.audio.AudioCue.REFLECT); onChoose(index) }, role = Role.RadioButton).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                 RadioButton(selected = selected == index, onClick = null)

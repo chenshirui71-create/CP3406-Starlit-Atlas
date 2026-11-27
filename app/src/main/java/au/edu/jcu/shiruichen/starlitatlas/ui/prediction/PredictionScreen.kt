@@ -1,6 +1,10 @@
 package au.edu.jcu.shiruichen.starlitatlas.ui.prediction
 
+import au.edu.jcu.shiruichen.starlitatlas.ui.components.AtlasHeader
 import au.edu.jcu.shiruichen.starlitatlas.ui.components.AtlasButton
+import androidx.compose.foundation.BorderStroke
+import au.edu.jcu.shiruichen.starlitatlas.ui.theme.AtlasLine
+import au.edu.jcu.shiruichen.starlitatlas.ui.components.AtlasPanel
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -45,9 +49,8 @@ fun PredictionContent(state: PredictionUiState, onStart: () -> Unit,
     val editable = !busy && state.record == null && state.round != null
     StudyPage {
         TextButton(onClick = onBack, enabled = !state.saving) { Text("Back") }
+        AtlasHeader("Where next?","II-D","Predict the ISS ground position 10 minutes after the blue sample.","station")
         if(state.round==null) { SkyArtwork("iss",Modifier.fillMaxWidth().height(120.dp)); ArtworkNote() }
-        Text("Where next?", style = MaterialTheme.typography.headlineLarge)
-        Text("Predict the ISS ground position 10 minutes after the blue sample.")
         AtlasButton(onClick = onStart, enabled = !busy, modifier = Modifier.fillMaxWidth()) {
             Text(if (state.loading) "Preparing…" else if (state.round == null) "Start online challenge" else "New round")
         }
@@ -80,12 +83,14 @@ fun PredictionContent(state: PredictionUiState, onStart: () -> Unit,
                 Text(if (state.saving) "Saving…" else "Check and save")
             }
             state.record?.let { record ->
+                AtlasPanel {
                 Text("${record.score} / 100 practice points", style = MaterialTheme.typography.headlineMedium)
                 Text(String.format(Locale.ENGLISH, "%.0f km from the provider's forecast ground position", record.errorKm))
                 Text(String.format(Locale.ENGLISH, "Forecast: %.2f° latitude, %.2f° longitude", record.targetLatitude, record.targetLongitude))
                 Text("Saved to Progress. New round lets you try a different snapshot.")
                 Text("How points work: start with 100, subtract one point per 100 km (rounded), minimum zero. " +
                     "This is a practice rule, not a measure of mastery.")
+                }
             }
         }
         Text("The green answer is an orbital forecast computed in advance, not a later observation. " +
@@ -106,7 +111,7 @@ private fun PredictionGrid(round: PredictionRound, guess: GeoGuess?, reveal: Boo
     val answer = Color(0xFF7CF5D0)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("North +90°", style = MaterialTheme.typography.labelMedium)
-        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
+        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant, border=BorderStroke(.8.dp,AtlasLine)) {
             Canvas(Modifier.fillMaxWidth().aspectRatio(2f)
                 .semantics { contentDescription = "Prediction grid. North at top and east at right. Earlier latitude ${round.earlier.latitude}, longitude ${round.earlier.longitude}. Start latitude ${round.current.latitude}, longitude ${round.current.longitude}. Use coordinate entry as an alternative to tapping." }
                 .pointerInput(enabled) {

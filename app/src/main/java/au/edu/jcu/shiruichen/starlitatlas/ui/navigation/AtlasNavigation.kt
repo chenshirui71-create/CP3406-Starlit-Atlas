@@ -5,9 +5,6 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
@@ -33,7 +30,7 @@ import au.edu.jcu.shiruichen.starlitatlas.ui.theme.LocalReduceMotion
 
 /**
  * App-wide navigation: an adaptive bar/rail around a type-safe [NavHost].
- * The scaffold switches between a bottom bar, a rail and a drawer based on window size.
+ * The observatory dock becomes a labelled instrument rail on larger windows.
  */
 @Composable
 fun AtlasNavigation() {
@@ -42,29 +39,16 @@ fun AtlasNavigation() {
     val currentDestination = backStackEntry?.destination
     val reduceMotion = LocalReduceMotion.current
 
-    NavigationSuiteScaffold(
-        containerColor = Color.Transparent,
-        navigationSuiteItems = {
-            TopLevelDestination.entries.forEach { destination ->
-                item(
-                    selected = currentDestination?.hierarchy
-                        ?.any { it.hasRoute(destination.route::class) } == true,
-                    onClick = {
-                        navController.navigate(destination.route) {
-                            // Keep one copy of each tab and restore its state when returning.
-                            popUpTo(navController.graph.findStartDestination().id) {
-                                saveState = true
-                            }
-                            launchSingleTop = true
-                            restoreState = true
-                        }
-                    },
-                    icon = { Icon(destination.icon, contentDescription = null) },
-                    label = { Text(destination.label) }
-                )
-            }
+    val selected=TopLevelDestination.entries.firstOrNull { destination ->
+        currentDestination?.hierarchy?.any { it.hasRoute(destination.route::class) } == true
+    }
+    ObservatoryScaffold(selected=selected,onSelect={ destination ->
+        navController.navigate(destination.route) {
+            popUpTo(navController.graph.findStartDestination().id) { saveState=true }
+            launchSingleTop=true
+            restoreState=true
         }
-    ) {
+    }) {
         NavHost(
             navController = navController,
             startDestination = HomeGraphRoute,

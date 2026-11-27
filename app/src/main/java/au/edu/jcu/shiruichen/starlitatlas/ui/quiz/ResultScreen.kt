@@ -10,7 +10,7 @@ import au.edu.jcu.shiruichen.starlitatlas.ui.components.*
 fun ResultScreen(onDone: () -> Unit, viewModel: ResultViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     StudyPage {
-        Text("Round complete", style = MaterialTheme.typography.headlineLarge)
+        AtlasHeader("Round complete","II-B","Review this round's answers and explanations.","orbit")
         when {
             state.loading -> CircularProgressIndicator()
             state.error || state.result == null -> Text("This saved result is unavailable. Return to learning to try another round.")
@@ -28,6 +28,6 @@ fun ResultScreen(onDone: () -> Unit, viewModel: ResultViewModel = hiltViewModel(
                 }
             }
         }
-        AtlasButton(onClick = onDone, cue = au.edu.jcu.shiruichen.starlitatlas.audio.AudioCue.COMPLETE) { Text("Back to learning") }
+        AtlasButton(onClick = onDone, cue = if(state.result!=null) au.edu.jcu.shiruichen.starlitatlas.audio.AudioCue.COMPLETE else au.edu.jcu.shiruichen.starlitatlas.audio.AudioCue.TAP) { Text("Back to learning") }
     }
 }

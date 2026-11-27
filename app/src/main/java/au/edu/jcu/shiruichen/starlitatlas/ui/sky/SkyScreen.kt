@@ -1,6 +1,10 @@
 package au.edu.jcu.shiruichen.starlitatlas.ui.sky
 
+import au.edu.jcu.shiruichen.starlitatlas.ui.components.AtlasHeader
 import au.edu.jcu.shiruichen.starlitatlas.ui.components.AtlasButton
+import androidx.compose.foundation.layout.*
+import au.edu.jcu.shiruichen.starlitatlas.ui.components.AtlasPair
+import au.edu.jcu.shiruichen.starlitatlas.ui.theme.AtlasGold
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -61,8 +65,7 @@ fun SkyContent(state: SkyUiState, onSelect: (SkyCity) -> Unit, onLoad: () -> Uni
     val today = state.city.localDate(nowMillis)
     StudyPage {
         TextButton(onClick = onBack) { Text("Back") }
-        Text("Tonight's sky", style = MaterialTheme.typography.headlineLarge)
-        Text("Choose a city area. Explore a forecast before you head outside.")
+        AtlasHeader("Tonight's sky","I-A","Choose a city area. Explore a forecast before you head outside.","moon")
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SkyCity.entries.forEach { city ->
                 FilterChip(selected = state.city == city, onClick = { onSelect(city) }, label = { Text(city.label) })
@@ -95,8 +98,9 @@ fun SkyContent(state: SkyUiState, onSelect: (SkyCity) -> Unit, onLoad: () -> Uni
             result.notice?.let { Text(it) }
             ParchmentCard(title = forecast.cloudSummary) {
                 Text("Planning window: 18:00–06:00, city local time.")
-                Text("Average cloud: ${forecast.averageCloud?.let { "$it%" } ?: "Unavailable (incomplete data)"}")
-                Text("Maximum hourly rain chance: ${forecast.maximumRain?.let { "$it%" } ?: "Unavailable (incomplete data)"}")
+                AtlasPair(first={m->ForecastReadout("Average cloud",forecast.averageCloud,m)},
+                    second={m->ForecastReadout("Max rain chance",forecast.maximumRain,m)})
+                if(forecast.averageCloud==null || forecast.maximumRain==null) Text("Unavailable values have incomplete forecast data.",style=MaterialTheme.typography.bodySmall)
                 Text("This is a regional forecast, not a visibility or safety score. Light pollution, haze, " +
                     "the horizon and local weather can change what you see.")
             }
@@ -136,3 +140,11 @@ fun SkyContent(state: SkyUiState, onSelect: (SkyCity) -> Unit, onLoad: () -> Uni
 private fun formatEvent(seconds: Long?, zone: ZoneId): String = seconds?.let {
     DateTimeFormatter.ofPattern("dd MMM, HH:mm", Locale.ENGLISH).withZone(zone).format(Instant.ofEpochSecond(it))
 } ?: "Unavailable"
+
+@Composable
+private fun ForecastReadout(label: String,value: Int?,modifier: Modifier) {
+    Column(modifier,verticalArrangement=Arrangement.spacedBy(4.dp)) {
+        Text(label,style=MaterialTheme.typography.labelSmall)
+        Text(value?.let{"$it%"} ?: "Unavailable",style=MaterialTheme.typography.headlineMedium,color=AtlasGold)
+    }
+}

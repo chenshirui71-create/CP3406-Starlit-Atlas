@@ -1,5 +1,6 @@
 package au.edu.jcu.shiruichen.starlitatlas.ui.iss
 
+import au.edu.jcu.shiruichen.starlitatlas.ui.components.AtlasHeader
 import au.edu.jcu.shiruichen.starlitatlas.ui.components.AtlasButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -35,7 +36,8 @@ import au.edu.jcu.shiruichen.starlitatlas.ui.components.StudyPage
 import au.edu.jcu.shiruichen.starlitatlas.ui.components.SkyArtwork
 import au.edu.jcu.shiruichen.starlitatlas.ui.components.ArtworkNote
 import androidx.compose.foundation.layout.height
-import au.edu.jcu.shiruichen.starlitatlas.ui.theme.ParchmentInk
+import au.edu.jcu.shiruichen.starlitatlas.ui.theme.AtlasIvory
+import au.edu.jcu.shiruichen.starlitatlas.ui.theme.AtlasLine
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -58,9 +60,8 @@ fun IssContent(
     var notes by rememberSaveable { mutableStateOf(false) }
     StudyPage {
         TextButton(onClick = onBack) { Text("Back") }
+        AtlasHeader("ISS Lab","II-C","Find the station. Read the coordinates. Learn something new.","station")
         if(state.position==null) { SkyArtwork("iss",Modifier.fillMaxWidth().height(112.dp)); ArtworkNote() }
-        Text("ISS Lab", style = MaterialTheme.typography.headlineLarge)
-        Text("Find the station. Read the coordinates. Learn something new.")
         OutlinedButton(onClick = onPrediction, enabled = !state.loading) { Text("Try the prediction challenge") }
         if (state.position == null) {
             ParchmentCard(title = "Choose to connect") {
@@ -93,10 +94,10 @@ fun IssContent(
                             onClick = { onChoose(region) },
                             enabled = state.choice == null && !state.loading,
                             colors = ButtonDefaults.outlinedButtonColors(
-                                contentColor = ParchmentInk,
-                                disabledContentColor = ParchmentInk.copy(alpha = 0.7f)
+                                contentColor = AtlasIvory,
+                                disabledContentColor = AtlasIvory.copy(alpha = 0.7f)
                             ),
-                            border = BorderStroke(1.dp, ParchmentInk.copy(alpha = 0.6f)),
+                            border = BorderStroke(1.dp, AtlasIvory.copy(alpha = 0.6f)),
                             modifier = Modifier.fillMaxWidth()
                         ) { Text(if (state.choice == region) "Your choice: ${region.label}" else region.label) }
                     }
@@ -132,7 +133,7 @@ private fun CoordinateGrid(position: IssPosition) {
     val (x, y) = IssCoordinates.gridPoint(position)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text("North (+90°)", style = MaterialTheme.typography.labelMedium)
-        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant) {
+        Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceVariant, border=BorderStroke(.8.dp,AtlasLine)) {
             Canvas(Modifier.fillMaxWidth().aspectRatio(2f).semantics {
                 contentDescription = "ISS coordinate grid. North at top, east at right. " +
                     "Latitude ${position.latitude} degrees, longitude ${position.longitude} degrees."

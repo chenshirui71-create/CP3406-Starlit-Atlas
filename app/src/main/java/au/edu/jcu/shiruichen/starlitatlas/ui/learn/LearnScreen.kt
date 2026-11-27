@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import au.edu.jcu.shiruichen.starlitatlas.audio.*
+import au.edu.jcu.shiruichen.starlitatlas.ui.theme.AtlasGold
 import au.edu.jcu.shiruichen.starlitatlas.domain.model.*
 import au.edu.jcu.shiruichen.starlitatlas.ui.components.*
 
@@ -22,8 +23,7 @@ fun LearnScreen(onStart: (LearningTopic, Difficulty) -> Unit, modifier: Modifier
     var openEntry by rememberSaveable { mutableStateOf<String?>(null) }
     val audio=LocalAtlasAudio.current
     StudyPage(modifier) {
-        Text("Discover",style=MaterialTheme.typography.headlineLarge)
-        Text("Look closer. Make a guess. Find out why.")
+        AtlasHeader("Discover","II","Look closer. Make a guess. Find out why.","chart")
         Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             FilterChip(selected=!showGuide,onClick={showGuide=false},label={Text("Practice")})
             FilterChip(selected=showGuide,onClick={showGuide=true},label={Text("Field guide")})
@@ -43,7 +43,7 @@ fun LearnScreen(onStart: (LearningTopic, Difficulty) -> Unit, modifier: Modifier
                         Row(Modifier.fillMaxWidth().padding(12.dp),horizontalArrangement=Arrangement.spacedBy(14.dp)) {
                             SkyArtwork(entry.id,Modifier.width(88.dp).height(72.dp))
                             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                                Text(entry.name,style=MaterialTheme.typography.titleLarge)
+                                Text(entry.name,style=MaterialTheme.typography.titleLarge,color=AtlasGold)
                                 Text(if(expanded) "Close entry −" else "Explore entry +",style=MaterialTheme.typography.labelMedium,color=MaterialTheme.colorScheme.secondary)
                             }
                         }

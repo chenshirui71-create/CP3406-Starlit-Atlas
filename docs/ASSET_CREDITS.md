@@ -18,3 +18,7 @@ Prompt: “Use case: stylized-concept. Asset type: bundled landscape hero illust
 ## Existing credits
 
 Bundled Cormorant Garamond and Space Mono fonts retain their SIL OFL files in `docs/licenses`. Weather/ISS sources and weather-data attribution remain in README and in-app notes. No NASA/APOD image has been downloaded or represented as implemented in this phase.
+
+## Scheme B observatory components (Phase 8)
+
+Original AI-assisted project code draws engraved frames, decorative glyphs and scales in `Observatory.kt` and the labelled dock in `ObservatoryScaffold.kt`. These are native Compose drawings with no third-party icon assets. Decorative instrument/planet glyphs do not represent a measured orbit, location, learning score or physical instrument reading. Gauges/bars bind only to the actual summary passed to the UI. The A–D concept image used illustrative sample data for design discussion and is not bundled as a dashboard or used as live data.
