@@ -37,3 +37,9 @@ data object HomeGraphRoute
 
 @Serializable
 data object PredictionRoute
+
+@Serializable
+data object SettingsGraphRoute
+
+@Serializable
+data object PrivacyRoute

@@ -33,6 +33,9 @@ class QuizViewModel @Inject constructor(private val repository: LearningReposito
         viewModelScope.launch {
             try {
                 require(topic != null && difficulty != null)
+                val revision = saved.get<Long>("historyRevision")
+                    ?: (if (saved.contains("questionIds")) 0L else repository.currentHistoryRevision()).also { saved["historyRevision"] = it }
+                if (revision != repository.currentHistoryRevision()) throw HistoryClearedException()
                 val ids = saved.get<ArrayList<String>>("questionIds")
                 val questions = if (ids != null) repository.restoreQuestions(ids) else repository.questions(topic, difficulty).shuffled().take(4)
                 require(questions.size == 4)
@@ -41,6 +44,7 @@ class QuizViewModel @Inject constructor(private val repository: LearningReposito
                 val index = (saved.get<Int>("questionIndex") ?: 0).coerceIn(questions.indices)
                 mutableState.value = QuizUiState(loading = false, questions = questions, answers = answers, index = index, completedId = saved["completedId"])
             } catch (error: CancellationException) { throw error }
+            catch (_: HistoryClearedException) { mutableState.value = QuizUiState(loading = false, error = "History was deleted. Go back to learning and start a new round.") }
             catch (_: Exception) { mutableState.value = QuizUiState(loading = false, error = "This round could not be loaded. Try again.") }
         }
     }
@@ -65,10 +69,11 @@ class QuizViewModel @Inject constructor(private val repository: LearningReposito
                 try {
                     val selections = current.questions.mapIndexed { index, q -> QuizSelection(q.id, current.answers[index]) }
                     val elapsed = ((System.currentTimeMillis() - startedAt) / 1000).coerceAtLeast(0)
-                    repository.saveAttempt(sessionId, requireNotNull(topic), requireNotNull(difficulty), selections, elapsed)
+                    repository.saveAttempt(sessionId, requireNotNull(topic), requireNotNull(difficulty), selections, elapsed, requireNotNull(saved.get<Long>("historyRevision")))
                     saved["completedId"] = sessionId
                     mutableState.update { it.copy(saving = false, completedId = sessionId) }
                 } catch (error: CancellationException) { throw error }
+                catch (_: HistoryClearedException) { mutableState.value = QuizUiState(loading = false, error = "History was deleted. Go back to learning and start a new round.") }
                 catch (_: Exception) { mutableState.update { it.copy(saving = false, error = "The result was not saved. Tap Finish to retry.") } }
             }
         }

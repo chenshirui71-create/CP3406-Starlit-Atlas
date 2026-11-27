@@ -16,5 +16,5 @@ enum class TopLevelDestination(
     HOME(HomeGraphRoute, "Home", Icons.Filled.Home),
     LEARN(LearnGraphRoute, "Learn", Icons.Filled.School),
     STATS(StatsRoute, "Progress", Icons.Filled.Insights),
-    SETTINGS(SettingsRoute, "Settings", Icons.Filled.Settings)
+    SETTINGS(SettingsGraphRoute, "Settings", Icons.Filled.Settings)
 }

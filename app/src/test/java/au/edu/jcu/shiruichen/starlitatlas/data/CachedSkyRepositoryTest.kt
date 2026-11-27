@@ -80,6 +80,7 @@ class CachedSkyRepositoryTest {
 
     private class FakeCache : SkyCacheDao {
         val rows = mutableMapOf<String, SkyCacheEntity>()
+        override fun observeCount() = kotlinx.coroutines.flow.flowOf(rows.size)
         var failReads = false
         override suspend fun get(cityId: String): SkyCacheEntity? {
             if (failReads) throw IllegalStateException("Cache unavailable")

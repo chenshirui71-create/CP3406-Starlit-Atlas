@@ -64,8 +64,23 @@ class PredictionViewModelTest {
         assertFalse(vm.state.value.saving)
     }
 
+    @Test fun `restored challenge from before deletion is discarded`() = runTest {
+        val repository = FakeRepository()
+        val saved = SavedStateHandle()
+        val vm = PredictionViewModel(repository, saved)
+        vm.start(); vm.choose(20.0, 40.0)
+        repository.revision = 1
+        val restored = PredictionViewModel(repository, saved)
+        assertNull(restored.state.value.round)
+        assertNull(restored.state.value.guess)
+        assertNotNull(restored.state.value.error)
+        assertEquals(0, repository.saved)
+    }
+
     private inner class FakeRepository : PredictionRepository {
         var prepared = 0; var saved = 0; var fail = false
+        var revision = 0L
+        override suspend fun currentHistoryRevision() = revision
         var gate: CompletableDeferred<Unit>? = null
         var record: PredictionAttempt? = null
         override val summary = MutableStateFlow(PredictionSummary())

@@ -6,7 +6,7 @@ practise reading the sky, all while the app demonstrates privacy-respecting desi
 
 **Author:** Shirui Chen (15030262)  
 **Course:** CP3406 Assessment 3, Education App  
-**Status:** Phase 5 (v0.5.0): offline learning, city sky forecasts and an interactive ISS prediction challenge with saved records. Final visual design, illustrations and audio are not implemented yet.
+**Status:** Phase 6 (v0.6.0): offline learning, city sky forecasts, an interactive ISS prediction challenge and scoped privacy/data controls. Final visual design, illustrations and audio are not implemented yet.
 
 ## Why this app
 
@@ -45,8 +45,7 @@ di/        Hilt modules
 
 Currently implemented: offline learning requires no account or location. The ISS feed connects only
 after a button press; it sends no learner coordinates or quiz records. The provider sees the network
-IP address and standard request metadata. Location and deletion controls below are planned features
-unless explicitly marked implemented.
+IP address and standard request metadata. Settings → Privacy & data explains network fields, shows stored-row counts, and provides confirmed learning-history deletion and separate weather-cache clearing. This is a feature disclosure, not a request-history log.
 
 These decisions come from my Assessment 2 research and the ACS codes it applied.
 
@@ -83,7 +82,21 @@ Run the tests:
 - [x] Tonight's sky for Singapore/Brisbane city presets, with Room weather cache
 - [ ] City search or optional approximate device-location input (not implemented)
 - [ ] Sound effects and ambient audio
-- [ ] Privacy control centre (permission status, data sent, delete all data)
+- [x] Privacy & data: location-not-used disclosure, network-field explanations, stored counts, confirmed learning-history deletion and separate weather-cache clearing
+- [ ] Optional future input methods and broader preference-reset controls (not part of the current deletion scope)
+
+## Phase 6: privacy and data controls
+
+- Settings → Privacy & data shows quiz-round, saved-answer, ISS-result and weather-cache counts from Room flows.
+- Delete learning history requires confirmation. One transaction deletes quiz attempts, cascaded answers and ISS results, then advances a history revision. Bundled learning content and DataStore preferences remain.
+- Old quiz/prediction drafts cannot save against the new revision. Successful deletion returns Home and clears saved tab stacks; a newly started round works normally.
+- Weather-cache clearing is separate and uses the forecast repository mutex to coordinate with an already-running fetch. It does not reset learning records.
+- AtlasDatabase upgrades from v1/v2 to v3 through additive migrations, preserving previous results. SkyCacheDatabase stays v1.
+- No GPS/background-location permission is declared. The Android-settings button opens the app's operating-system settings; it does not pretend to revoke a permission the app never requested.
+- Online disclosures list chosen public-city coordinates/forecast fields or satellite sample times/units. Providers see IP metadata. Local deletion does not erase provider logs and is not a secure-erasure guarantee.
+- New checks cover cancellation/confirmation, count failures, duplicate confirmation, rollback on failed deletion, preserved migrations and rejected stale drafts. Verification results are recorded after CI completes.
+
+See [Phase 6 checking steps](docs/PHASE6_START_HERE.md). Illustrations, richer visual hierarchy, button feedback and actual audio playback remain the next dedicated phase.
 
 ## Credits and licences
 

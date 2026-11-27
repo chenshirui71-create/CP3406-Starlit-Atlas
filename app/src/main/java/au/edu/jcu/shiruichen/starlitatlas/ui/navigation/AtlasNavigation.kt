@@ -19,6 +19,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.compose.navigation
+import au.edu.jcu.shiruichen.starlitatlas.ui.privacy.PrivacyScreen
 import au.edu.jcu.shiruichen.starlitatlas.ui.prediction.PredictionScreen
 import au.edu.jcu.shiruichen.starlitatlas.ui.sky.SkyScreen
 import au.edu.jcu.shiruichen.starlitatlas.ui.iss.IssScreen
@@ -110,7 +111,24 @@ fun AtlasNavigation() {
                 composable<QuizResultRoute> { ResultScreen(onDone = { navController.popBackStack() }) }
             }
             composable<StatsRoute> { StatsScreen() }
-            composable<SettingsRoute> { SettingsScreen() }
+            navigation<SettingsGraphRoute>(startDestination = SettingsRoute) {
+                composable<SettingsRoute> {
+                    SettingsScreen(onPrivacy = { navController.navigate(PrivacyRoute) { launchSingleTop = true } })
+                }
+                composable<PrivacyRoute> {
+                    PrivacyScreen(onBack = { navController.popBackStack() }, onHistoryDeleted = {
+                        // Drop saved tab stacks and active drafts after a confirmed deletion.
+                        navController.clearBackStack<LearnGraphRoute>()
+                        navController.clearBackStack<HomeGraphRoute>()
+                        navController.clearBackStack<StatsRoute>()
+                        navController.clearBackStack<SettingsGraphRoute>()
+                        navController.navigate(HomeGraphRoute) {
+                            popUpTo(navController.graph.id) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    })
+                }
+            }
         }
     }
 }
