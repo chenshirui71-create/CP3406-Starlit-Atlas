@@ -10,7 +10,7 @@ import org.junit.Test
 
 class QuizDeletionTest {
 
-    @Test fun `cleared history ends the old quiz instead of retrying with a new revision`() = onMain {
+    @Test fun clearedHistoryEndsOldQuizWithoutPromotingRevision() = onMain {
         val repository = FakeLearning()
         val vm = QuizViewModel(repository, SavedStateHandle(mapOf("topic" to "PLANETS", "difficulty" to "EASY")))
         assertEquals(4, vm.state.value.questions.size)
@@ -23,7 +23,7 @@ class QuizDeletionTest {
         assertEquals(0, repository.saved)
     }
 
-    @Test fun `new quiz after clearing uses the current revision`() = onMain {
+    @Test fun newQuizAfterClearingUsesCurrentRevision() = onMain {
         val repository = FakeLearning().apply { revision = 1 }
         val vm = QuizViewModel(repository, SavedStateHandle(mapOf("topic" to "PLANETS", "difficulty" to "EASY")))
         repeat(4) { vm.choose(0); vm.next() }
