@@ -28,13 +28,14 @@ import au.edu.jcu.shiruichen.starlitatlas.ui.theme.*
 fun ObservatoryScaffold(selected: TopLevelDestination?, onSelect: (TopLevelDestination) -> Unit,
     content: @Composable () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
+        val compactRail = maxHeight < 520.dp
         if(maxWidth>=600.dp) Row(Modifier.fillMaxSize()) {
             Surface(Modifier.width(112.dp).fillMaxHeight(),color=AtlasPanelInk.copy(alpha=.98f),
                 border=BorderStroke(.7.dp,AtlasLine)) {
                 Column(Modifier.statusBarsPadding().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(10.dp).selectableGroup(),
-                    horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(20.dp)) {
-                    AtlasGlyph("instrument",Modifier.size(48.dp))
-                    TopLevelDestination.entries.forEach {NavInstrument(it,it==selected,onSelect,Modifier.fillMaxWidth())}
+                    horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(if(compactRail) 4.dp else 20.dp)) {
+                    if(!compactRail) AtlasGlyph("instrument",Modifier.size(48.dp))
+                    TopLevelDestination.entries.forEach {NavInstrument(it,it==selected,onSelect,Modifier.fillMaxWidth(),compact=compactRail)}
                 }
             }
             Box(Modifier.weight(1f).fillMaxHeight()) {content()}
@@ -52,19 +53,19 @@ fun ObservatoryScaffold(selected: TopLevelDestination?, onSelect: (TopLevelDesti
 
 @Composable
 private fun NavInstrument(destination: TopLevelDestination, selected: Boolean,
-    onSelect: (TopLevelDestination) -> Unit, modifier: Modifier) {
+    onSelect: (TopLevelDestination) -> Unit, modifier: Modifier, compact: Boolean = false) {
     val audio=LocalAtlasAudio.current
     val tint=if(selected)AtlasGold else AtlasGoldMuted
     Column(modifier.testTag("nav-${destination.label.lowercase()}")
         .selectable(selected,role=Role.Tab,onClick={audio.play(AudioCue.TAP);onSelect(destination)})
-        .heightIn(min=72.dp).padding(horizontal=2.dp,vertical=6.dp),
-        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
-        Box(Modifier.size(38.dp).drawBehind {
+        .heightIn(min=if(compact) 60.dp else 72.dp).padding(horizontal=2.dp,vertical=if(compact) 2.dp else 6.dp),
+        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(if(compact) 3.dp else 5.dp)) {
+        Box(Modifier.size(if(compact) 30.dp else 38.dp).drawBehind {
             if(selected) {
                 drawCircle(AtlasGold.copy(alpha=.11f))
                 drawCircle(AtlasGold.copy(alpha=.6f),style=Stroke(.7.dp.toPx()))
             }
-        },contentAlignment=Alignment.Center) {AtlasGlyph(destination.glyph,Modifier.size(33.dp),tint)}
+        },contentAlignment=Alignment.Center) {AtlasGlyph(destination.glyph,Modifier.size(if(compact) 26.dp else 33.dp),tint)}
         Text(destination.label,style=MaterialTheme.typography.labelSmall,color=tint)
         if(selected) Box(Modifier.width(18.dp).height(1.dp).background(AtlasGold))
     }

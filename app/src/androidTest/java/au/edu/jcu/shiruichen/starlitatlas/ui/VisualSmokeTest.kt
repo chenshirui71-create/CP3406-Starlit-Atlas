@@ -64,7 +64,9 @@ class VisualSmokeTest {
                 runCatching {compose.onRoot().fetchSemanticsNode().size.let{it.width>it.height}}.getOrDefault(false)
             }
             compose.onNodeWithText("Where next?").performScrollTo().assertIsDisplayed()
-            compose.onNodeWithTag("nav-home").assertIsDisplayed()
+            listOf("home","learn","progress","settings").forEach {
+                compose.onNodeWithTag("nav-$it").assertIsDisplayed()
+            }
             capture("LANDSCAPE")
         } finally {compose.activityRule.scenario.onActivity {it.requestedOrientation=ActivityInfo.SCREEN_ORIENTATION_PORTRAIT}}
     }

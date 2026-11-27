@@ -1,6 +1,7 @@
 package au.edu.jcu.shiruichen.starlitatlas.ui.theme
 
 import androidx.compose.foundation.shape.CutCornerShape
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -49,7 +50,10 @@ fun StarlitAtlasTheme(
             colorScheme = AtlasColorScheme,
             typography = AtlasTypography,
             shapes = AtlasShapes,
-            content = content
+            content = {
+                // The starfield is drawn in a Box, so no Surface supplies a content colour.
+                CompositionLocalProvider(LocalContentColor provides AtlasColorScheme.onBackground) { content() }
+            }
         )
     }
 }
