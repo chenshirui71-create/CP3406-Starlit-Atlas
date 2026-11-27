@@ -94,7 +94,7 @@ Run the tests:
 - AtlasDatabase upgrades from v1/v2 to v3 through additive migrations, preserving previous results. SkyCacheDatabase stays v1.
 - No GPS/background-location permission is declared. The Android-settings button opens the app's operating-system settings; it does not pretend to revoke a permission the app never requested.
 - Online disclosures list chosen public-city coordinates/forecast fields or satellite sample times/units. Providers see IP metadata. Local deletion does not erase provider logs and is not a secure-erasure guarantee.
-- New checks cover cancellation/confirmation, count failures, duplicate confirmation, rollback on failed deletion, preserved migrations and rejected stale drafts. Verification results are recorded after CI completes.
+- New checks cover cancellation/confirmation, count failures, duplicate confirmation, rollback on failed deletion, preserved migrations and rejected stale drafts. Verified on 27 November 2026: 70 JVM tests and 23 Android 35 device tests passed, with zero failures, errors or skipped tests. The app and device-test APKs built successfully.
 
 See [Phase 6 checking steps](docs/PHASE6_START_HERE.md). Illustrations, richer visual hierarchy, button feedback and actual audio playback remain the next dedicated phase.
 
@@ -296,3 +296,7 @@ Commit `8cc32d580e647843f986f1123a519c3e83477dc2`, 26 November 2026:
 
 Run: https://github.com/chenshirui71-create/CP3406-Starlit-Atlas/actions/runs/45793666830
 Final visual/audio acceptance brief: `docs/FINAL_VISUAL_AUDIO_BRIEF.md`.
+
+### Verified Phase 6 checkpoint
+
+[GitHub Actions run 45949928085](https://github.com/chenshirui71-create/CP3406-Starlit-Atlas/actions/runs/45949928085) passed both jobs on 27 November 2026. The two quiz route/deletion checks run on real Android rather than JVM framework stubs. Automated tests use isolated databases; visual, audio and full navigation checks on the student device remain separate.
