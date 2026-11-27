@@ -6,7 +6,7 @@ practise reading the sky, all while the app demonstrates privacy-respecting desi
 
 **Author:** Shirui Chen (15030262)  
 **Course:** CP3406 Assessment 3, Education App  
-**Status:** Phase 8 (v0.8.0): Scheme B “Orbital Atlas” across every destination, with an engraved observatory dock/rail, true-data progress widgets and grouped settings. Verification is pending for this phase.
+**Status:** Phase 8 (v0.8.0): Scheme B “Orbital Atlas” across every destination, with an engraved observatory dock/rail, true-data progress widgets and grouped settings. Verified on 27 November 2026: app/device-test builds, 78 JVM tests and 29 Android 35 device tests passed.
 
 ## Why this app
 
@@ -66,7 +66,7 @@ Run the tests:
 
 ```
 ./gradlew testDebugUnitTest            # JVM unit tests
-./gradlew connectedDebugAndroidTest    # Compose UI tests (needs a device or emulator)
+./gradlew connectedDebugAndroidTest    # Use a dedicated test emulator; full journey saves a practice round
 ```
 
 ## Roadmap
@@ -323,13 +323,15 @@ See [Phase 7 steps](docs/PHASE7_START_HERE.md) and [asset origins](docs/ASSET_CR
 User-selected direction: retro observatory journal, antique gold line work, warm ivory text, indigo chart panels, engraved scales and custom instrument glyphs. The decorative Home hero remains bundled. The design is implemented with Compose drawing and components; the earlier A–D concept sheet is not an app screenshot or a source of statistical values.
 
 - All ten destinations share the visual system: Home, Learn (including field guide), Progress, Settings, quiz, saved result, ISS Lab, prediction challenge, sky forecast and Privacy & data.
-- `AtlasPanel`, `AtlasHeader`, `AtlasGlyph`, `AtlasGauge` and `AtlasPair` unify frames, section identity and responsive layout. Primary actions use warm instrument labels; secondary actions remain outlined; destructive confirmation entry has a distinct warm-red edge.
-- The four labelled navigation instruments are compass, sky chart, orbit and instrument dial. The 600dp layout keeps them in a scrollable rail. Route restoration and saved drafts still use the existing Navigation Compose routes.
+- `AtlasPanel`, `AtlasHeader`, `AtlasGlyph`, `AtlasGauge` and `AtlasPair` unify frames, section identity and responsive layout. The theme supplies an explicit warm-ivory default content colour above the starfield, including text outside cards. Primary actions use warm instrument labels; secondary actions remain outlined; destructive confirmation entry has a distinct warm-red edge.
+- The four labelled navigation instruments are compass, sky chart, orbit and instrument dial. The 600dp layout keeps them in a rail, compact in short landscape windows, with a scroll fallback for unusually large text. Route restoration and saved drafts still use the existing Navigation Compose routes.
 - Progress reads existing complete Room summaries. It presents actual practice accuracy, rounds, session duration (including pauses), ISS best score and forecast error. No-history values show a dash rather than invented zero-percent accuracy or a sample score. Topic bars use actual counts; recent records are explicitly recent, not a fabricated complete weekly trend or mastery score.
 - Settings groups sound/volume, motion, difficulty and privacy. At large font sizes, widget pairs and difficulty choices stack for readability. Audio playback ownership/focus/lifecycle code is unchanged.
 - The starfield retains the Phase 7 resumed-only 10Hz/64-point policy; ornamentation is static. No new image service, animation loop, permission, analytics or network request is introduced by the theme.
 - Schema versions remain learning v3 and weather cache v1; all existing settings keys, learning rules and API contracts are preserved.
 
-Verification: pending JVM/build/device checks and review of actual screen captures, including a complete quiz-to-result-to-progress journey and landscape navigation. Additional device tests cover empty/real data widgets and 1.6x font-size reachability.
+Verification on 27 November 2026: app and device-test APK builds succeeded; 78 JVM tests and 29 Android 35 device tests passed, with zero failures, errors or skipped tests. Run: https://github.com/chenshirui71-create/CP3406-Starlit-Atlas/actions/runs/45966460287 . The actual Activity completed a four-question quiz, saved and read its result in Progress, visited the guide and secondary destinations, and retained its prediction route after rotation. All four navigation instruments were asserted visible in landscape. Additional tests cover empty/actual-summary widgets, 1.6x font-size reachability and the theme's unframed default text colour. Twelve actual screen captures were produced; all destination styles were reviewed, and final captures confirmed the default-text and compact-rail fixes.
+
+These checks ran on a fresh GitHub Actions emulator. Use a dedicated test emulator for a manual `connectedDebugAndroidTest` run: the complete journey writes one practice round to the target app installation. Screenshots contain test-installation records, not the student's saved data. The suite does not establish audible sound quality, long-session performance or every tablet/font-size combination on the student's hardware.
 
 See [Phase 8 checking steps](docs/PHASE8_START_HERE.md). Planned APOD, full-orbit exploration, trajectory/privacy experiments, badges/streaks and city search remain unimplemented; this theme update does not mark them complete.
