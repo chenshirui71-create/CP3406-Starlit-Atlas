@@ -37,12 +37,12 @@ fun StarfieldBackground(modifier: Modifier = Modifier) {
     }
     Box(modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().drawWithCache {
-            val background=Brush.verticalGradient(listOf(VoidBlack,DeepNavy,Color(0xFF14183F)))
-            val glow=Brush.radialGradient(listOf(Lavender.copy(alpha=.14f),Color.Transparent),Offset(size.width*.85f,size.height*.12f),size.width*.95f)
+            val background=Brush.verticalGradient(listOf(VoidBlack,DeepNavy,Color(0xFF101A2C)))
+            val glow=Brush.radialGradient(listOf(AtlasGold.copy(alpha=.055f),Color.Transparent),Offset(size.width*.85f,size.height*.12f),size.width*.95f)
             onDrawBehind {
                 drawRect(background);drawRect(glow)
-                drawArc(Amber.copy(alpha=.09f),200f,290f,false,Offset(size.width*.15f,-size.width*.1f),Size(size.width*1.2f,size.width*1.2f),style=Stroke(.7.dp.toPx()))
-                drawArc(Lavender.copy(alpha=.08f),190f,300f,false,Offset(-size.width*.7f,size.height*.6f),Size(size.width*1.4f,size.width*1.4f),style=Stroke(.6.dp.toPx()))
+                drawArc(AtlasGold.copy(alpha=.15f),200f,290f,false,Offset(size.width*.15f,-size.width*.1f),Size(size.width*1.2f,size.width*1.2f),style=Stroke(.7.dp.toPx()))
+                drawArc(AtlasGold.copy(alpha=.1f),190f,300f,false,Offset(-size.width*.7f,size.height*.6f),Size(size.width*1.4f,size.width*1.4f),style=Stroke(.6.dp.toPx()))
                 for(i in 0..80) drawCircle(Color.White.copy(alpha=.025f),.5.dp.toPx(),Offset(((i*137)%997)/997f*size.width,((i*61)%431)/431f*size.height))
             }
         })
@@ -51,7 +51,7 @@ fun StarfieldBackground(modifier: Modifier = Modifier) {
             if(size.height>0f) stars.forEachIndexed{i,s->
                 val p=Offset(s.x*size.width,(s.y*size.height+t*size.height*(s.layer+1))%size.height)
                 val a=if(calm).55f else (.45f+.3f*sin(2*PI.toFloat()*(t*24+s.phase)))
-                val color=(if(i%9==0)AuroraTeal else if(i%13==0)Amber else StarWhite).copy(alpha=a)
+                val color=(if(i%9==0)AtlasMint else if(i%13==0)AtlasGold else AtlasIvory).copy(alpha=a)
                 drawCircle(color,s.r.dp.toPx(),p)
                 if(i%17==0) {
                     drawLine(color,p-Offset(4.dp.toPx(),0f),p+Offset(4.dp.toPx(),0f),.6.dp.toPx())

@@ -8,7 +8,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -26,7 +26,7 @@ import au.edu.jcu.shiruichen.starlitatlas.ui.theme.*
 
 /** Luminous outline, readable solid interior and an explicit pressed state. */
 @Composable
-fun AtlasButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, cue: AudioCue = AudioCue.TAP,
+fun AtlasButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, cue: AudioCue = AudioCue.TAP, danger: Boolean = false,
     content: @Composable RowScope.() -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -34,23 +34,20 @@ fun AtlasButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boo
     val scale by animateFloatAsState(if (pressed && !calm) .98f else 1f,
         animationSpec = if (calm) snap() else tween(100), label = "buttonPress")
     val audio = LocalAtlasAudio.current
+    val edge=if(danger) MaterialTheme.colorScheme.error else AtlasGold
     Surface(onClick = { audio.play(cue); onClick() }, enabled = enabled,
         interactionSource = interaction,
         modifier = modifier.graphicsLayer { scaleX = scale; scaleY = scale }.semantics { role = Role.Button },
-        shape = RoundedCornerShape(16.dp),
-        color = if (!enabled) Color(0xFF252B43) else if (pressed) Color(0xFF35456D) else Color(0xFF243653),
-        contentColor = if (enabled) StarWhite else Color(0xFFADB3CA),
+        shape = CutCornerShape(7.dp),
+        color = if (!enabled) Color(0xFF202430) else if (danger) Color(0xFF352227) else if (pressed) Color(0xFF4B3B25) else Color(0xFF30291F),
+        contentColor = if (enabled) AtlasIvory else Color(0xFFAEA797),
         border = BorderStroke(if (pressed) 2.dp else 1.dp,
-            Brush.linearGradient(if (enabled) listOf(AuroraTeal, Lavender, Amber.copy(alpha = .7f))
+            Brush.linearGradient(if (enabled) listOf(edge, if(danger) edge.copy(alpha=.65f) else AtlasGoldMuted, edge)
                 else listOf(Color(0xFF4F5672), Color(0xFF4F5672))))) {
         Row(Modifier.heightIn(min = 52.dp).padding(horizontal = 18.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically) {
-            Canvas(Modifier.size(14.dp)) {
-                val c = center
-                drawLine(if (enabled) AuroraTeal else Color.Gray, Offset(c.x, 0f), Offset(c.x, size.height), 2.dp.toPx())
-                drawLine(if (enabled) AuroraTeal else Color.Gray, Offset(0f, c.y), Offset(size.width, c.y), 2.dp.toPx())
-            }
+            AtlasGlyph("compass",Modifier.size(20.dp),if(enabled) edge else AtlasGoldMuted.copy(alpha=.5f))
             ProvideTextStyle(MaterialTheme.typography.labelLarge) { content() }
         }
     }

@@ -1,6 +1,6 @@
 package au.edu.jcu.shiruichen.starlitatlas.ui.theme
 
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
@@ -17,35 +17,26 @@ import androidx.compose.ui.unit.dp
 val LocalReduceMotion = staticCompositionLocalOf { false }
 
 private val AtlasColorScheme = darkColorScheme(
-    primary = Lavender,
-    onPrimary = VoidBlack,
-    primaryContainer = Indigo,
-    onPrimaryContainer = StarWhite,
-    secondary = AuroraTeal,
-    onSecondary = VoidBlack,
-    secondaryContainer = Color(0xFF12383A),
-    onSecondaryContainer = AuroraTeal,
-    tertiary = Amber,
-    onTertiary = VoidBlack,
-    background = VoidBlack,
-    onBackground = StarWhite,
-    surface = DeepNavy,
-    onSurface = StarWhite,
-    surfaceVariant = Indigo,
-    onSurfaceVariant = Lavender,
-    outline = Color(0xFF6C77B8),
-    outlineVariant = Color(0xFF2B3166),
-    error = Color(0xFFFF8A80),
-    onError = VoidBlack
+    primary = AtlasGold, onPrimary = VoidBlack,
+    primaryContainer = Color(0xFF30291F), onPrimaryContainer = AtlasIvory,
+    secondary = AtlasMint, onSecondary = VoidBlack,
+    secondaryContainer = Color(0xFF1A302E), onSecondaryContainer = AtlasMint,
+    tertiary = AtlasGoldMuted, onTertiary = VoidBlack,
+    background = VoidBlack, onBackground = AtlasIvory,
+    surface = AtlasPanelInk, onSurface = AtlasIvory,
+    surfaceVariant = Color(0xFF1A2234), onSurfaceVariant = Color(0xFFD1C7B5),
+    outline = AtlasGoldMuted, outlineVariant = AtlasLine,
+    surfaceContainer = Color(0xFF0B1222),
+    error = Color(0xFFFFB1A8), onError = VoidBlack
 )
 
 // Different radii for different jobs, rather than one radius everywhere.
 private val AtlasShapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(28.dp),
-    extraLarge = RoundedCornerShape(40.dp)
+    extraSmall = CutCornerShape(4.dp),
+    small = CutCornerShape(8.dp),
+    medium = CutCornerShape(9.dp),
+    large = CutCornerShape(12.dp),
+    extraLarge = CutCornerShape(14.dp)
 )
 
 @Composable

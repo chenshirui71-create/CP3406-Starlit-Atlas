@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlin.math.*
+import au.edu.jcu.shiruichen.starlitatlas.ui.theme.*
 
 /** Original teaching schematics. No invented precise sky coordinates or visibility forecasts. */
 @Composable
@@ -33,8 +34,8 @@ fun SkyArtwork(kind: String, modifier: Modifier = Modifier) {
     }
     Canvas(modifier.semantics { contentDescription = description }) {
         val w = size.width; val h = size.height; val s = min(w, h)
-        val lavender = Color(0xFFAEBBFF); val mint = Color(0xFF7CF5D0); val amber = Color(0xFFFFB86B)
-        drawRect(Brush.linearGradient(listOf(Color(0xFF101832), Color(0xFF090D20))))
+        val lavender = AtlasGold; val mint = AtlasMint; val amber = AtlasGold
+        drawRect(Brush.linearGradient(listOf(Color(0xFF10192B), Color(0xFF0B1222))))
         for (i in 0..22) {
             val x = ((i * 137 + 31) % 997) / 997f * w
             val y = ((i * 83 + 43) % 431) / 431f * h

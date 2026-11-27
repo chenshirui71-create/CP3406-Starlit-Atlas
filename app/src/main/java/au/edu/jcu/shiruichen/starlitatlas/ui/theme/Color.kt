@@ -15,3 +15,11 @@ val Amber = Color(0xFFFFB86B)
 val Parchment = Color(0xFFEFE6D0)
 val ParchmentInk = Color(0xFF1B1A2E)
 val ParchmentEdge = Color(0xFF8A7F62)
+
+// Scheme B: engraved observatory instruments on deep indigo.
+val AtlasGold = Color(0xFFE2BD7F)
+val AtlasGoldMuted = Color(0xFFB09B75)
+val AtlasIvory = Color(0xFFF0E8D8)
+val AtlasPanelInk = Color(0xFF0C1425)
+val AtlasLine = Color(0xFF79613E)
+val AtlasMint = Color(0xFFACDECD)
