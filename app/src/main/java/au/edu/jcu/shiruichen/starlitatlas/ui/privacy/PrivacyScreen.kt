@@ -31,12 +31,12 @@ fun PrivacyScreen(onBack: () -> Unit, onHistoryDeleted: () -> Unit, viewModel: P
             context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.parse("package:${context.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }.isFailure
-    }, settingsError)
+    }, settingsError,extra={au.edu.jcu.shiruichen.starlitatlas.expedition.AdditionalPrivacyPanel()})
 }
 
 @Composable
 fun PrivacyContent(state: PrivacyUiState, onRetry: () -> Unit, onDeleteHistory: () -> Unit,
-    onClearWeather: () -> Unit, onBack: () -> Unit, onAppSettings: () -> Unit, settingsError: Boolean = false) {
+    onClearWeather: () -> Unit, onBack: () -> Unit, onAppSettings: () -> Unit, settingsError: Boolean = false,extra: @Composable ()->Unit = {}) {
     var confirm by rememberSaveable { mutableStateOf(false) }
     var showNetwork by rememberSaveable { mutableStateOf(false) }
     val enabled = !state.loading && !state.deleting
@@ -58,25 +58,26 @@ fun PrivacyContent(state: PrivacyUiState, onRetry: () -> Unit, onDeleteHistory: 
         if (showNetwork) {
             Text("Offline guide, quizzes and progress: no network request.")
             Text("ISS feed and challenge: satellite ID, sample timestamps and units go to api.wheretheiss.at. Your guesses and scores are not uploaded.")
-            Text("Sky forecast: the chosen Singapore or Brisbane city-area coordinates, time zone and requested forecast fields go to api.open-meteo.com. No GPS coordinates are collected.")
-            Text("Both providers receive your IP address and standard request details. These are feature disclosures, not a log of every request. Clearing local data does not erase provider logs.")
+            Text("Sky forecast: the chosen Singapore or Brisbane city-area coordinates, time zone and requested forecast fields go to api.open-meteo.com. Optional device areas are rounded before use; see the additional disclosure below.")
+            Text("Online providers receive your IP address and standard request details. These are feature disclosures, not a log of every request. Clearing local data does not erase provider logs.")
         }
-        Text("Location access: not used. This app does not request GPS or background-location permission.")
+        Text("Location access is optional in the observing-area screen. No precise or background permission is requested.")
         OutlinedButton(onClick = onAppSettings, enabled = !state.deleting) { Text("Review Android app settings") }
         if (settingsError) Text("Android app settings could not be opened on this device.")
         AtlasButton(onClick = { confirm = true }, enabled = enabled, danger = true, modifier = Modifier.fillMaxWidth()) {
             Text("Delete learning history")
         }
-        Text("Removes saved quiz rounds, answers and ISS challenge results. Ends unfinished rounds. Keeps the bundled guide, questions, preferences and weather cache.", style = MaterialTheme.typography.bodySmall)
+        Text("Removes saved quiz rounds, answers, ISS results, visual recognition rounds, derived badges and daily statistics. Ends unfinished rounds. Keeps the bundled guide, questions, preferences and weather cache.", style = MaterialTheme.typography.bodySmall)
         OutlinedButton(onClick = onClearWeather, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
             Text("Clear weather cache")
         }
         Text("Removes downloaded forecasts. It does not reset quiz or ISS results. A new explicit forecast load may save another cache entry.", style = MaterialTheme.typography.bodySmall)
+        extra()
     }
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
         title = { Text("Delete saved learning history?") },
-        text = { Text("This cannot be undone. Quiz answers and ISS results will be deleted, unfinished rounds will end, and you will return Home. The guide and your settings remain.") },
+        text = { Text("This cannot be undone. Quiz answers, ISS results, visual rounds, badges and daily statistics will be deleted, unfinished rounds will end, and you will return Home. The guide and your settings remain.") },
         confirmButton = { TextButton(onClick = { confirm = false; onDeleteHistory() }) { Text("Delete history") } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } }
     )

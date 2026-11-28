@@ -15,7 +15,7 @@ import au.edu.jcu.shiruichen.starlitatlas.domain.model.*
 import au.edu.jcu.shiruichen.starlitatlas.ui.components.*
 
 @Composable
-fun LearnScreen(onStart: (LearningTopic, Difficulty) -> Unit, modifier: Modifier = Modifier, viewModel: LearnViewModel = hiltViewModel(), onIss: () -> Unit = {}) {
+fun LearnScreen(onStart: (LearningTopic, Difficulty) -> Unit, modifier: Modifier = Modifier, viewModel: LearnViewModel = hiltViewModel(), onIss: () -> Unit = {},onRecognition: () -> Unit = {},onInference: () -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var showGuide by rememberSaveable { mutableStateOf(false) }
     var guideTopic by rememberSaveable { mutableStateOf(LearningTopic.CONSTELLATIONS.name) }
@@ -70,6 +70,11 @@ fun LearnScreen(onStart: (LearningTopic, Difficulty) -> Unit, modifier: Modifier
                 OutlinedButton(onClick=onIss,modifier=Modifier.fillMaxWidth()) {Text("Explore the online ISS Lab") }
                 Text("Completed rounds enter Progress. Change difficulty in Settings.",style=MaterialTheme.typography.bodySmall)
             }
+        }
+        AtlasPanel {
+            Text("Your next field mission",style=MaterialTheme.typography.titleLarge,color=AtlasGold)
+            AtlasButton(onRecognition,Modifier.fillMaxWidth()){Text("Try visual star recognition")}
+            OutlinedButton(onClick=onInference,modifier=Modifier.fillMaxWidth()){Text("Explore the trajectory privacy experiment")}
         }
     }
 }

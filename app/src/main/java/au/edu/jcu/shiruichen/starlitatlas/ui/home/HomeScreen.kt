@@ -14,7 +14,7 @@ import au.edu.jcu.shiruichen.starlitatlas.ui.components.*
 import au.edu.jcu.shiruichen.starlitatlas.ui.theme.*
 
 @Composable
-fun HomeScreen(modifier: Modifier = Modifier,onLearn: () -> Unit = {},onIss: () -> Unit = {},onSky: () -> Unit = {}) {
+fun HomeScreen(modifier: Modifier = Modifier,onLearn: () -> Unit = {},onIss: () -> Unit = {},onSky: () -> Unit = {},onApod: () -> Unit = {}) {
     StudyPage(modifier) {
         Row(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
             AtlasGlyph("compass",Modifier.size(30.dp))
@@ -43,6 +43,7 @@ fun HomeScreen(modifier: Modifier = Modifier,onLearn: () -> Unit = {},onIss: () 
                 }
             }
         }
+        au.edu.jcu.shiruichen.starlitatlas.expedition.HomeSummaryPanel(onApod)
         Text("Start offline. Connect only when you choose. Your learning records stay on this device.",style=MaterialTheme.typography.bodySmall)
     }
 }

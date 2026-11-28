@@ -56,6 +56,6 @@ else:
 assert db.execute("SELECT COUNT(*) FROM quiz_attempt WHERE sessionId='rollback'").fetchone()[0] == 0
 db.execute("DELETE FROM quiz_attempt WHERE sessionId='session'")
 assert db.execute('SELECT COUNT(*) FROM answer_record').fetchone()[0] == 0
-print('PASS: all actual DAO SELECT strings execute against the host test schema')
+print('PASS: all actual LearningDao SELECT strings execute against the host test schema')
 print('PASS: aggregate totals, duplicate insertion, transaction rollback and cascading deletion in SQLite')
 print('NOT RUN: Android compilation, JVM JUnit, generated Room implementation or Compose tests')

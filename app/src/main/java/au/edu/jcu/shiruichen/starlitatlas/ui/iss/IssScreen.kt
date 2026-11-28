@@ -44,9 +44,9 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-fun IssScreen(onBack: () -> Unit, viewModel: IssViewModel = hiltViewModel(), onPrediction: () -> Unit = {}) {
+fun IssScreen(onBack: () -> Unit, viewModel: IssViewModel = hiltViewModel(), onPrediction: () -> Unit = {},onOrbit: () -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    IssContent(state, viewModel::refresh, viewModel::choose, onBack, onPrediction)
+    IssContent(state, viewModel::refresh, viewModel::choose, onBack, onPrediction,onOrbit)
 }
 
 @Composable
@@ -55,12 +55,14 @@ fun IssContent(
     onRefresh: () -> Unit,
     onChoose: (LatitudeRegion) -> Unit,
     onBack: () -> Unit,
-    onPrediction: () -> Unit = {}
+    onPrediction: () -> Unit = {},
+    onOrbit: () -> Unit = {}
 ) {
     var notes by rememberSaveable { mutableStateOf(false) }
     StudyPage {
         TextButton(onClick = onBack) { Text("Back") }
         AtlasHeader("ISS Lab","II-C","Find the station. Read the coordinates. Learn something new.","station")
+        OutlinedButton(onClick=onOrbit){Text("Explore the live map & 90-minute track")}
         if(state.position==null) { SkyArtwork("iss",Modifier.fillMaxWidth().height(112.dp)); ArtworkNote() }
         OutlinedButton(onClick = onPrediction, enabled = !state.loading) { Text("Try the prediction challenge") }
         if (state.position == null) {

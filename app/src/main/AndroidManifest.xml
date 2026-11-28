@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Needed for the ISS, weather and APOD requests. No location permission is declared yet:
-         location is only requested later, in context, from the "Tonight's sky" screen. -->
+    <!-- Optional coarse foreground access is requested only from the area picker. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
 
     <!-- Disable standard Android cloud backup. Manufacturer device-transfer behaviour may vary. -->
     <application

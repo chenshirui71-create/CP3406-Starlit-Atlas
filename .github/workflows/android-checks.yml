@@ -39,6 +39,17 @@ jobs:
         run: python3 tools/validate_content_sql.py
       - name: Run JVM tests and compile app and device tests
         run: ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleDebugAndroidTest
+      - name: Export generated Room schema for review
+        run: |
+          python3 - <<'PYSCHEMA'
+          from pathlib import Path
+          import base64
+          for p in Path('app/schemas').rglob('*.json'):
+              if p.name == '4.json':
+                  data=base64.b64encode(p.read_bytes()).decode()
+                  print('ATLAS_SCHEMA_PATH',p.as_posix())
+                  for i in range(0,len(data),2800): print('ATLAS_SCHEMA_CHUNK',i//2800,data[i:i+2800])
+          PYSCHEMA
       - name: Summarise JVM test results
         if: always()
         run: |

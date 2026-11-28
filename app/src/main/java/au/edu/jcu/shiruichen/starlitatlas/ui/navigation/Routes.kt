@@ -43,3 +43,9 @@ data object SettingsGraphRoute
 
 @Serializable
 data object PrivacyRoute
+
+@Serializable data object RecognitionRoute
+@Serializable data object OrbitRoute
+@Serializable data object InferenceRoute
+@Serializable data object AreaRoute
+@Serializable data object ApodRoute

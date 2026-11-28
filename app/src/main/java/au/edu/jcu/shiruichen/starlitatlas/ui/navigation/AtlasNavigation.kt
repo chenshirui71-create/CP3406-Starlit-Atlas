@@ -1,5 +1,6 @@
 package au.edu.jcu.shiruichen.starlitatlas.ui.navigation
 
+import au.edu.jcu.shiruichen.starlitatlas.expedition.*
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
@@ -62,6 +63,7 @@ fun AtlasNavigation() {
             navigation<HomeGraphRoute>(startDestination = HomeRoute) {
                 composable<HomeRoute> {
                     HomeScreen(
+                        onApod = {navController.navigate(ApodRoute)},
                         onSky = { navController.navigate(SkyRoute) { launchSingleTop = true } },
                         onIss = { navController.navigate(IssRoute) { launchSingleTop = true } },
                         onLearn = {
@@ -73,11 +75,15 @@ fun AtlasNavigation() {
                         }
                     )
                 }
-                composable<SkyRoute> { SkyScreen(onBack = { navController.popBackStack() }) }
+                composable<SkyRoute> { SkyScreen(onBack = { navController.popBackStack() },onArea={navController.navigate(AreaRoute)}) }
+                composable<AreaRoute> {AreaScreen(onBack={navController.popBackStack()})}
+                composable<ApodRoute> {ApodScreen(onBack={navController.popBackStack()})}
             }
             navigation<LearnGraphRoute>(startDestination = LearnRoute) {
                 composable<LearnRoute> {
                     LearnScreen(
+                        onRecognition = {navController.navigate(RecognitionRoute)},
+                        onInference = {navController.navigate(InferenceRoute)},
                         onIss = { navController.navigate(IssRoute) { launchSingleTop = true } },
                         onStart = { topic, difficulty ->
                             navController.navigate(QuizRoute(topic.name, difficulty.name))
@@ -85,7 +91,11 @@ fun AtlasNavigation() {
                     )
                 }
                 composable<IssRoute> { IssScreen(onBack = { navController.popBackStack() },
-                    onPrediction = { navController.navigate(PredictionRoute) { launchSingleTop = true } }) }
+                    onPrediction = { navController.navigate(PredictionRoute) { launchSingleTop = true } },
+                    onOrbit = {navController.navigate(OrbitRoute)}) }
+                composable<OrbitRoute> {OrbitScreen(onBack={navController.popBackStack()})}
+                composable<InferenceRoute> {InferenceScreen(onBack={navController.popBackStack()})}
+                composable<RecognitionRoute> {RecognitionScreen(onBack={navController.popBackStack()},onAgain={navController.navigate(RecognitionRoute){popUpTo<RecognitionRoute>{inclusive=true}}}) }
                 composable<PredictionRoute> { PredictionScreen(onBack = { navController.popBackStack() }) }
                 composable<QuizRoute> {
                     QuizScreen(onBack = { navController.popBackStack() }, onCompleted = { id ->

@@ -24,17 +24,18 @@ import java.util.Locale
 @Composable
 fun StatsScreen(modifier: Modifier = Modifier, viewModel: StatsViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    StatsContent(state,viewModel::retry,modifier)
+    StatsContent(state,viewModel::retry,modifier,extra={au.edu.jcu.shiruichen.starlitatlas.expedition.ExtendedProgressPanel()})
 }
 
 /** Every instrument reads the existing Room summaries; decorative motifs never imply extra data. */
 @Composable
-fun StatsContent(state: StatsUiState,onRetry: () -> Unit,modifier: Modifier = Modifier) {
+fun StatsContent(state: StatsUiState,onRetry: () -> Unit,modifier: Modifier = Modifier,extra: @Composable ()->Unit = {}) {
     var iss by rememberSaveable {mutableStateOf(false)}
     var expanded by rememberSaveable {mutableStateOf(false)}
     val format=remember {DateTimeFormatter.ofPattern("dd MMM, HH:mm",Locale.ENGLISH).withZone(ZoneId.systemDefault())}
     StudyPage(modifier) {
         AtlasHeader("Progress","III","Your practice, recorded on this device.","orbit")
+        extra()
         Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             FilterChip(selected=!iss,onClick={iss=false;expanded=false},label={Text("Quizzes")})
             FilterChip(selected=iss,onClick={iss=true;expanded=false},label={Text("ISS challenges")})

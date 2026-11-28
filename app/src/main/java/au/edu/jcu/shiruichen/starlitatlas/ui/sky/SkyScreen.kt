@@ -42,7 +42,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 
 @Composable
-fun SkyScreen(onBack: () -> Unit, viewModel: SkyViewModel = hiltViewModel()) {
+fun SkyScreen(onBack: () -> Unit, viewModel: SkyViewModel = hiltViewModel(),onArea: () -> Unit = {}) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val owner = LocalLifecycleOwner.current
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -54,18 +54,19 @@ fun SkyScreen(onBack: () -> Unit, viewModel: SkyViewModel = hiltViewModel()) {
             }
         }
     }
-    SkyContent(state, viewModel::selectCity, viewModel::load, viewModel::clearCache, onBack, nowMillis)
+    SkyContent(state, viewModel::selectCity, viewModel::load, viewModel::clearCache, onBack, nowMillis,onArea)
 }
 
 @Composable
 fun SkyContent(state: SkyUiState, onSelect: (SkyCity) -> Unit, onLoad: () -> Unit, onClear: () -> Unit,
-    onBack: () -> Unit, nowMillis: Long = System.currentTimeMillis()) {
+    onBack: () -> Unit, nowMillis: Long = System.currentTimeMillis(),onArea: () -> Unit = {}) {
     var expanded by rememberSaveable(state.city) { mutableStateOf(false) }
     val zone = ZoneId.of(state.city.zone)
     val today = state.city.localDate(nowMillis)
     StudyPage {
         TextButton(onClick = onBack) { Text("Back") }
         AtlasHeader("Tonight's sky","I-A","Choose a city area. Explore a forecast before you head outside.","moon")
+        OutlinedButton(onClick=onArea){Text("Search cities or use approximate area")}
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             SkyCity.entries.forEach { city ->
                 FilterChip(selected = state.city == city, onClick = { onSelect(city) }, label = { Text(city.label) })
@@ -101,7 +102,8 @@ fun SkyContent(state: SkyUiState, onSelect: (SkyCity) -> Unit, onLoad: () -> Uni
                 AtlasPair(first={m->ForecastReadout("Average cloud",forecast.averageCloud,m)},
                     second={m->ForecastReadout("Max rain chance",forecast.maximumRain,m)})
                 if(forecast.averageCloud==null || forecast.maximumRain==null) Text("Unavailable values have incomplete forecast data.",style=MaterialTheme.typography.bodySmall)
-                Text("This is a regional forecast, not a visibility or safety score. Light pollution, haze, " +
+                au.edu.jcu.shiruichen.starlitatlas.expedition.PlanningScore(forecast.averageCloud,forecast.maximumRain)
+                Text("This is a regional forecast, not a validated visibility or safety rating. Light pollution, haze, " +
                     "the horizon and local weather can change what you see.")
             }
             ParchmentCard(title = "Sunset and next sunrise") {
