@@ -21,10 +21,17 @@ class ExpeditionApiTest {
   }
  }
  @Test fun apodIncludesKeyAndSupportsVideoWithoutInventingImage()=runTest {
-  MockWebServer().use{s->s.enqueue(MockResponse().setBody("""{"date":"2026-11-27","title":"Space","explanation":"A story","media_type":"video","url":"https://example.org/video","extra":"ignored"}"""))
-   val item=retrofit(s).create(ApodApi::class.java).today("test-key")
-   assertEquals("video",item.media_type);assertNull(item.copyright);assertEquals("test-key",s.takeRequest().requestUrl!!.queryParameter("api_key"))
+  MockWebServer().use{s->s.enqueue(MockResponse().setBody("""[{"date":"2026-11-27","title":"Space","explanation":"A story","media_type":"video","url":"https://example.org/video","extra":"ignored"}]"""))
+   val item=retrofit(s).create(ApodApi::class.java).today("test-key").single()
+   assertEquals("video",item.media_type);assertNull(item.copyright)
+   val request=s.takeRequest();assertEquals("test-key",request.requestUrl!!.queryParameter("api_key"));assertEquals("1",request.requestUrl!!.queryParameter("per_page"));assertTrue(request.path!!.startsWith("/wp-json/wp/v2/apod-basic/"))
   }
+ }
+ @Test fun pictureResourceIsSeparateFromTheArticleUrl(){
+  val item=Apod("2026-11-27","Space","Explanation","https://science.nasa.gov/story/","image",hdurl="https://assets.science.nasa.gov/picture.jpg")
+  assertEquals("https://assets.science.nasa.gov/picture.jpg",item.imageUrl)
+  assertEquals("https://science.nasa.gov/story/",item.url)
+  assertNull(item.copy(hdurl=null).imageUrl);assertNull(item.copy(media_type="iframe").imageUrl)
  }
  @Test fun nasaRateLimitRemainsAnError()=runTest {
   MockWebServer().use{s->s.enqueue(MockResponse().setResponseCode(429));try{retrofit(s).create(ApodApi::class.java).today("test");fail("429 must not become a fake APOD")}catch(e:HttpException){assertEquals(429,e.code())}}

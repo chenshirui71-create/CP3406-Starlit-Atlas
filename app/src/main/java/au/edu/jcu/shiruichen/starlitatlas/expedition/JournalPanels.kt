@@ -92,8 +92,8 @@ val badgeRules=mapOf("first_quiz" to "Complete one concept quiz","pattern_explor
  }
  AtlasPanel {
   Text("A picture, a new question",style=MaterialTheme.typography.titleLarge,color=AtlasGold)
-  if(dailyImage!=null)androidx.compose.foundation.Image(dailyImage!!.asImageBitmap(),contentDescription=daily?.title?:"Loaded NASA APOD image",modifier=Modifier.fillMaxWidth().height(160.dp))
-  daily?.let{Text(it.title);Text("NASA APOD · ${it.date}",style=MaterialTheme.typography.labelSmall)}?:Text("Open NASA's daily astronomy story and build your own local collection.")
+  if(dailyImage!=null)androidx.compose.foundation.Image(dailyImage!!.asImageBitmap(),contentDescription=daily?.title?.let(::apodPlain)?:"Loaded NASA APOD image",modifier=Modifier.fillMaxWidth().height(160.dp))
+  daily?.let{Text(apodPlain(it.title));Text("NASA APOD · ${it.date}",style=MaterialTheme.typography.labelSmall)}?:Text("Open NASA's daily astronomy story and build your own local collection.")
   AtlasButton(onApod){Text("Explore daily astronomy picture")}
  }
 }

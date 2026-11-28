@@ -35,20 +35,20 @@ import java.util.UUID
  fun loadArea()=action{selected.value?.let{val result=repository.loadArea(it);forecast.value=result.first;cached.value=result.second}}
  fun nasa()=action{apod.value=repository.loadApod();bitmap.value=null}
  fun showFavorite(value:Apod){apod.value=value;bitmap.value=null}
- fun image()=action{apod.value?.takeIf{it.media_type=="image"}?.let{bitmap.value=repository.image(it.url)}}
+ fun image()=action{apod.value?.takeIf{it.media_type=="image"}?.imageUrl?.let{bitmap.value=repository.image(it)}}
  fun favorite(item:Apod,save:Boolean)=action{repository.favorite(item,save)}
- fun refreshSnapshot(){snapshot.value=iss.cachedPosition()}
+ fun refreshSnapshot(){snapshot.value=listOfNotNull(iss.cachedPosition(),repository.latestIss.value).maxByOrNull{it.timestampSeconds}}
  fun summary()=action{
     val failures=mutableListOf<String>()
     try{repository.loadArea(Area("Singapore",1.3,103.8,"Asia/Singapore"))}catch(e:CancellationException){throw e}catch(_:Exception){failures+="sky"}
-    try{snapshot.value=iss.fetchPosition()}catch(e:CancellationException){throw e}catch(_:Exception){failures+="ISS"}
+    try{snapshot.value=iss.fetchPosition();repository.latestIss.value=snapshot.value}catch(e:CancellationException){throw e}catch(_:Exception){failures+="ISS"}
     if(failures.isNotEmpty())error.value="Could not update ${failures.joinToString(" and ")}. Any available previous data remains labelled with its time."
  }
  fun loadOrbit()=action {
     val start=System.currentTimeMillis()/1000;val times=(0..9).map{start+it*600}
     val rows=repository.issApi.positions(times.joinToString(",")).map{it.asModel()}.sortedBy{it.timestampSeconds}
     require(rows.size==10 && rows.map{it.timestampSeconds}==times)
-    orbit.value=rows;snapshot.value=rows.first()
+    orbit.value=rows;snapshot.value=rows.first();repository.latestIss.value=rows.first()
  }
  fun cancelOperation(){task?.cancel();busy.value=false}
  fun clearAreaCache()=action{repository.clearAreaCache();forecast.value=null}

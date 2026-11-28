@@ -19,7 +19,9 @@ fun observingScore(cloud:Int?,rain:Int?):Int? {
     if(cloud==null || rain==null || cloud !in 0..100 || rain !in 0..100)return null
     return (100-cloud*.8-rain*.2).roundToInt().coerceIn(0,100)
 }
-@Serializable data class Apod(val date:String,val title:String,val explanation:String,val url:String,val media_type:String,val copyright:String?=null)
+@Serializable data class Apod(val date:String,val title:String,val explanation:String,val url:String,val media_type:String,val copyright:String?=null,val hdurl:String?=null,val credit:String?=null,val alt:String?=null) {
+ val imageUrl:String? get()=hdurl?.takeIf{media_type=="image" && it.startsWith("https://")}
+}
 @Serializable data class RecognitionAnswer(val pattern:String,val selected:String)
 @Serializable data class StarPattern(val id:String,val name:String,val points:List<Pair<Float,Float>>,val edges:List<Pair<Int,Int>>,val clue:String,val explanation:String)
 // Original simplified pattern schematics; no official boundaries, scale, orientation or visibility claims.

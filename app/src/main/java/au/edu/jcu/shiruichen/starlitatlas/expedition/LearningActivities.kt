@@ -29,6 +29,7 @@ import kotlin.random.Random
 @Composable fun RecognitionScreen(onBack:()->Unit,onAgain:()->Unit,vm:ExpeditionViewModel=hiltViewModel()) {
  val answers by vm.answers.collectAsStateWithLifecycle();val done by vm.completed.collectAsStateWithLifecycle()
  val busy by vm.busy.collectAsStateWithLifecycle();val error by vm.error.collectAsStateWithLifecycle()
+ var review by rememberSaveable{mutableIntStateOf(0)}
  var index by rememberSaveable{mutableIntStateOf(0)};var mode by rememberSaveable{mutableIntStateOf(0)}
  val order=remember(vm.roundId){patterns.shuffled(Random(vm.roundId.hashCode()))}
  val p=order[index.coerceIn(0,order.lastIndex)];val chosen=answers.firstOrNull{it.pattern==p.id}
@@ -39,7 +40,15 @@ import kotlin.random.Random
   if(done) {
     val score=answers.count{it.pattern==it.selected}
     AtlasPanel{Text("Pattern round complete",style=MaterialTheme.typography.headlineMedium,color=AtlasGold);Text("$score / ${patterns.size} correct");Text("Saved on this device. Recognition practice contributes to your star-pattern progress.")}
-    answers.forEach{a->val actual=patterns.first{it.id==a.pattern};AtlasPanel{Text(actual.name,style=MaterialTheme.typography.titleLarge);PatternDrawing(actual,true,false);Text(actual.explanation)}}
+    val answer=answers[review.coerceIn(0,answers.lastIndex)]
+    val actual=patterns.first{it.id==answer.pattern}
+    AtlasPanel {
+      Text("Review ${review+1} / ${answers.size} · ${actual.name}",style=MaterialTheme.typography.titleLarge,color=AtlasGold)
+      PatternDrawing(actual,true,false)
+      Text("Your choice: ${patterns.first{it.id==answer.selected}.name}")
+      Text(actual.explanation)
+      AtlasPair(first={m->OutlinedButton(onClick={review--},enabled=review>0,modifier=m){Text("Previous review")}},second={m->OutlinedButton(onClick={review++},enabled=review<answers.lastIndex,modifier=m){Text("Next review")}})
+    }
     AtlasButton(onAgain){Text("Start another pattern round")}
   } else {
     Text("Question ${index+1} of ${patterns.size}",style=MaterialTheme.typography.labelMedium)

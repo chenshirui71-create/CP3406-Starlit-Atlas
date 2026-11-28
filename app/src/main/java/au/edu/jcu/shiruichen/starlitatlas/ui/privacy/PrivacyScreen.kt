@@ -67,7 +67,7 @@ fun PrivacyContent(state: PrivacyUiState, onRetry: () -> Unit, onDeleteHistory: 
         AtlasButton(onClick = { confirm = true }, enabled = enabled, danger = true, modifier = Modifier.fillMaxWidth()) {
             Text("Delete learning history")
         }
-        Text("Removes saved quiz rounds, answers, ISS results, visual recognition rounds, derived badges and daily statistics. Ends unfinished rounds. Keeps the bundled guide, questions, preferences and weather cache.", style = MaterialTheme.typography.bodySmall)
+        Text("Removes saved quiz rounds, answers, ISS results, visual recognition rounds, derived badges and daily statistics. Ends unfinished rounds. Keeps the bundled guide, questions, preferences, APOD favourites and weather cache.", style = MaterialTheme.typography.bodySmall)
         OutlinedButton(onClick = onClearWeather, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
             Text("Clear weather cache")
         }
@@ -77,7 +77,7 @@ fun PrivacyContent(state: PrivacyUiState, onRetry: () -> Unit, onDeleteHistory: 
     if (confirm) AlertDialog(
         onDismissRequest = { confirm = false },
         title = { Text("Delete saved learning history?") },
-        text = { Text("This cannot be undone. Quiz answers, ISS results, visual rounds, badges and daily statistics will be deleted, unfinished rounds will end, and you will return Home. The guide and your settings remain.") },
+        text = { Text("This cannot be undone. Quiz answers, ISS results, visual rounds, badges and daily statistics will be deleted, unfinished rounds will end, and you will return Home. The guide, favourites and your settings remain.") },
         confirmButton = { TextButton(onClick = { confirm = false; onDeleteHistory() }) { Text("Delete history") } },
         dismissButton = { TextButton(onClick = { confirm = false }) { Text("Cancel") } }
     )

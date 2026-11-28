@@ -1,5 +1,9 @@
 package au.edu.jcu.shiruichen.starlitatlas.ui
 
+import android.Manifest
+import androidx.test.platform.app.InstrumentationRegistry
+import android.view.accessibility.AccessibilityNodeInfo
+import java.io.FileInputStream
 import android.graphics.Bitmap
 import android.util.Base64
 import android.util.Log
@@ -36,10 +40,20 @@ class ExpeditionJourneyTest {
   compose.onNodeWithText("Plan tonight").performScrollTo().performClick()
   compose.onNodeWithText("Search cities or use approximate area").performScrollTo().performClick()
   compose.onNodeWithText("City name").performScrollTo().assertIsDisplayed();capture("AREA")
+  val instrumentation=InstrumentationRegistry.getInstrumentation()
+  instrumentation.uiAutomation.executeShellCommand("pm revoke ${instrumentation.targetContext.packageName} ${Manifest.permission.ACCESS_COARSE_LOCATION}").use{FileInputStream(it.fileDescriptor).readBytes()}
+  compose.onNodeWithText("Use approximate location").performScrollTo().performClick()
+  compose.waitUntil(10000){
+    val root=instrumentation.uiAutomation.rootInActiveWindow
+    val deny=root?.findAccessibilityNodeInfosByViewId("com.android.permissioncontroller:id/permission_deny_button")?.firstOrNull()
+    deny?.performAction(AccessibilityNodeInfo.ACTION_CLICK)==true
+  }
+  compose.onNodeWithText("Location declined. City search and all offline learning remain available. You can change permission in Android app settings.").performScrollTo().assertIsDisplayed()
+  compose.onNodeWithText("City name").performScrollTo().assertIsDisplayed()
   compose.onNodeWithText("Back to tonight's sky").performScrollTo().performClick()
   compose.onNodeWithText("Back",substring=false).performScrollTo().performClick()
   compose.onNodeWithText("Explore daily astronomy picture").performScrollTo().performClick()
-  compose.onNodeWithText("Load today's APOD").performScrollTo().assertIsDisplayed();capture("APOD")
+  compose.onNodeWithText("Load latest APOD").performScrollTo().assertIsDisplayed();capture("APOD")
   compose.onNodeWithTag("nav-progress").performClick()
   compose.onNodeWithText("View badges and star patterns").performScrollTo().performClick()
   compose.onNodeWithText("Star-pattern practice").performScrollTo().assertIsDisplayed();capture("BADGES")

@@ -32,7 +32,7 @@ class ExpeditionDatabaseTest {
  }
  private val iss=object:IssApi{override suspend fun position(units:String):IssPositionDto=error("Not used");override suspend fun positions(timestamps:String,units:String):List<IssPositionDto> = error("Not used")}
  private val geo=object:GeoApi{override suspend fun search(name:String,count:Int,language:String,format:String)=GeoReply()}
- private val nasa=object:ApodApi{override suspend fun today(key:String,thumbs:Boolean)=Apod(LocalDate.now(ZoneOffset.UTC).toString(),"Test astronomy","Fixture explanation","https://example.org/test","video")}
+ private val nasa=object:ApodApi{override suspend fun today(key:String,perPage:Int)=listOf(Apod(LocalDate.now(ZoneOffset.UTC).toString(),"Test astronomy","Fixture explanation","https://example.org/test","video"))}
  private fun repo(db:AtlasDatabase,cache:SkyCacheDatabase)=ExpeditionRepository(db,cache,sky,iss,geo,nasa)
  @Test fun v3UpgradePreservesHistoryAndAddsNewStorage()=runBlocking {
   val name="phase9-${UUID.randomUUID()}.db";val old=Room.databaseBuilder(context,LegacyAtlasV3::class.java,name).build()

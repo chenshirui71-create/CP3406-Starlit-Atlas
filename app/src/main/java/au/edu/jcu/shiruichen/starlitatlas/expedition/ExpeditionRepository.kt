@@ -28,7 +28,7 @@ import retrofit2.http.*
  fun area()=Area(listOf(name,admin1,country).filter{it.isNotBlank()}.distinct().joinToString(", "),latitude,longitude,timezone).blurred()
 }
 interface GeoApi {@GET("v1/search") suspend fun search(@Query("name") name:String,@Query("count") count:Int=5,@Query("language") language:String="en",@Query("format") format:String="json"):GeoReply}
-interface ApodApi {@GET("planetary/apod") suspend fun today(@Query("api_key") key:String,@Query("thumbs") thumbs:Boolean=false):Apod}
+interface ApodApi {@GET("wp-json/wp/v2/apod-basic/") suspend fun today(@Query("api_key") key:String,@Query("per_page") perPage:Int=1):List<Apod>}
 data class Journal(val recognition:List<RecognitionEntity> = emptyList(),val days:List<DailyEntity> = emptyList(),val badges:List<BadgeEntity> = emptyList(),val activeSeconds:Long=0)
 
 @Singleton class ExpeditionRepository @Inject constructor(val db:AtlasDatabase,private val weatherCache:SkyCacheDatabase,private val skyApi:SkyApi,val issApi:IssApi, private val geo:GeoApi, private val nasa:ApodApi) {
@@ -40,10 +40,12 @@ data class Journal(val recognition:List<RecognitionEntity> = emptyList(),val day
  val presetForecasts=weatherCache.cacheDao().observeAll().map{rows->rows.mapNotNull{runCatching{json.decodeFromString<SkyForecast>(it.payload)}.getOrNull()}}
  private val gate=Mutex()
  private var lastSkyRequest=0L
+ val latestIss=MutableStateFlow<IssPosition?>(null)
  val daily=MutableStateFlow<Apod?>(null)
  val dailyImage=MutableStateFlow<Bitmap?>(null)
  private var apod:Apod?=null
  private var apodTick=0L
+ private var apodDay:String?=null
  val journal=combine(db.learningDao().allAttempts(),db.predictionDao().allAttempts(),dao.recognitions(),dao.studyTimes()){_,_,_,_->Unit}
     .mapLatest{rebuildJournal()}
 
@@ -101,9 +103,9 @@ data class Journal(val recognition:List<RecognitionEntity> = emptyList(),val day
  suspend fun clearAreaCache()=gate.withLock{dao.clearCache()}
  suspend fun loadApod():Apod=gate.withLock {
     val tick=android.os.SystemClock.elapsedRealtime();val day=LocalDate.now(ZoneOffset.UTC).toString()
-    apod?.takeIf{it.date==day && tick-apodTick<3600000L}?.let{return@withLock it}
+    apod?.takeIf{apodDay==day && tick-apodTick<3600000L}?.let{return@withLock it}
     require(apodTick==0L || tick-apodTick>=10000L){"Wait before retrying NASA."};apodTick=tick
-    nasa.today(BuildConfig.NASA_API_KEY).also{require(it.title.isNotBlank() && runCatching{LocalDate.parse(it.date)}.isSuccess);require(it.media_type in listOf("image","video"));if(apod?.url!=it.url)dailyImage.value=null;apod=it;daily.value=it}
+    nasa.today(BuildConfig.NASA_API_KEY).filter{runCatching{LocalDate.parse(it.date)<=LocalDate.parse(day)}.getOrDefault(false)}.maxByOrNull{it.date}.let{requireNotNull(it){"No published APOD available"}}.also{require(it.title.isNotBlank() && runCatching{LocalDate.parse(it.date)}.isSuccess);require(it.media_type in listOf("image","video","iframe"));if(apod?.url!=it.url)dailyImage.value=null;apod=it;apodDay=day;daily.value=it}
  }
  suspend fun favorite(item:Apod,save:Boolean)=gate.withLock {if(save)dao.favorite(FavoriteEntity(item.date,json.encodeToString(item)))else dao.removeFavorite(item.date)}
  suspend fun image(url:String):Bitmap=withContext(Dispatchers.IO) {
@@ -118,7 +120,7 @@ data class Journal(val recognition:List<RecognitionEntity> = emptyList(),val day
        val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true};BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
        require(bounds.outWidth>0 && bounds.outHeight>0)
        var sample=1;while(bounds.outWidth/sample>1600 || bounds.outHeight/sample>1600)sample*=2
-       requireNotNull(BitmapFactory.decodeByteArray(bytes,0,bytes.size,BitmapFactory.Options().apply{inSampleSize=sample})).also{if(daily.value?.url==url)dailyImage.value=it}
+       requireNotNull(BitmapFactory.decodeByteArray(bytes,0,bytes.size,BitmapFactory.Options().apply{inSampleSize=sample})).also{if(daily.value?.imageUrl==url)dailyImage.value=it}
     }
  }
 }

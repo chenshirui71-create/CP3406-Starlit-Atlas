@@ -19,5 +19,5 @@ object ExpeditionModule {
   .client(OkHttpClient.Builder().connectTimeout(10,TimeUnit.SECONDS).readTimeout(15,TimeUnit.SECONDS).callTimeout(20,TimeUnit.SECONDS).build())
   .addConverterFactory(Json{ignoreUnknownKeys=true;coerceInputValues=true}.asConverterFactory("application/json".toMediaType())).build()
  @Provides @Singleton fun geo():GeoApi=retrofit("https://geocoding-api.open-meteo.com/").create(GeoApi::class.java)
- @Provides @Singleton fun apod():ApodApi=retrofit("https://api.nasa.gov/").create(ApodApi::class.java)
+ @Provides @Singleton fun apod():ApodApi=retrofit("https://science.nasa.gov/").create(ApodApi::class.java)
 }
