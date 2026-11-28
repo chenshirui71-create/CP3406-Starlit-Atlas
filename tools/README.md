@@ -4,6 +4,7 @@ These scripts support reproducible checks; they are not part of the app UI.
 
 | Script | Purpose |
 | --- | --- |
+| `synthesise_audio.py` | Reproduce the bundled original sound assets. |
 | `validate_content_sql.py` | Validate bundled learning content and SQL assumptions. |
 | `probe_public_apis.py` | Report current public API reachability independently of deterministic tests. |
 | `run_device_checks.sh` | Run instrumented tests, reinstall the test APK and verify full reset. Use only a disposable emulator. |
