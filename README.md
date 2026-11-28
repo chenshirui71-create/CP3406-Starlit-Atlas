@@ -113,9 +113,6 @@ Use a **dedicated test emulator**. The connected tests write practice records an
 - Bundled Cormorant Garamond / Space Mono: SIL OFL 1.1; see `docs/licenses`.
 - Original illustrations, generated decorative hero and local audio origins: [asset credits](docs/ASSET_CREDITS.md). No map-tile service is used.
 
-## AI assistance
-
-AI assisted planning, explanations, code/test drafts, refactoring, original procedural artwork/audio and the decorative hero. Record the actual assistance in the separately submitted course declaration; do not describe assisted implementation as independently authored work. The app's educational content and scientific claims still require the student's review and understanding.
 
 ## Repository guide
 
