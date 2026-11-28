@@ -4,7 +4,7 @@ An English-language astronomy learning app for secondary school students, built 
 
 **Author:** Shirui Chen (15030262)  
 **Course:** CP3406 Assessment 3 — Education App  
-**Version:** 0.9.0 / Phase 9. The original functional backlog is now implemented with the scientifically qualified scope below. Build and test verification for this version is pending; Phase 8's 78 JVM + 29 device passes are not claimed as Phase 9 results.
+**Version:** 0.9.0 / Phase 9. The original functional backlog is implemented with the scientifically qualified scope below. Verified on 28 November 2026: app/device-test builds, 89 JVM tests and 34 Android 35 device tests passed; the separate real-reset journey also passed.
 
 ## What students can do
 
@@ -75,7 +75,13 @@ All contacted providers can see IP/request metadata. Guesses, quiz answers, badg
 
 ## Validation
 
-Pending Phase 9 verification. Automated suites cover rules, API mapping/error contracts, database preservation/deletion, data-driven widgets, sound lifecycle and real Compose navigation. A fresh Android 35 CI emulator is used. Device checks complete real quiz/recognition rounds and then exercise the actual full-reset button and inspect empty counts after relaunch.
+Verified on **28 November 2026**: **89 JVM tests and 34 Android 35 device tests, zero failures/errors/skipped**. App and test APK builds succeeded. All 15 destinations were exercised; 19 real test-screen captures were produced and reviewed, including visual recognition/review, the synthetic experiment, orbit/area/APOD entries, the compact journal and landscape navigation. The device journey denied coarse permission and confirmed that city search remained usable. Preserving migrations, idempotent recognition saves, stale-draft rejection, rounded forecast requests/cache reuse, favourites, data-driven widgets and audio lifecycle were tested.
+
+The independent reset journey restored the APK after instrumentation cleanup, completed a genuine four-question quiz, confirmed its stored record, pressed the actual reset confirmation, relaunched the app and checked empty quiz/answer/ISS/recognition/journal/favourite/forecast counts and zero recorded foreground time. This ran only on a fresh CI emulator, not the student's installation.
+
+Best-effort live probes for the current NASA APOD feed, Open-Meteo city search/forecast and the ten-sample ISS track all succeeded. Deterministic device navigation remains separate from these live-provider probes; it does not pretend that every remote-load button was exercised live on the student's hardware.
+
+[Verified Actions run 46108955080](https://github.com/chenshirui71-create/CP3406-Starlit-Atlas/actions/runs/46108955080). Tested source commit: `7c87faba01b403479ed621eaaa370e465470833f`. Subsequent result-recording edits are documentation only.
 
 ```
 ./gradlew testDebugUnitTest
