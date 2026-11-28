@@ -71,7 +71,7 @@ fun LearnScreen(onStart: (LearningTopic, Difficulty) -> Unit, modifier: Modifier
                 Text("Completed rounds enter Progress. Change difficulty in Settings.",style=MaterialTheme.typography.bodySmall)
             }
         }
-        AtlasPanel {
+        if(!state.loading && !state.error) AtlasPanel {
             Text("Your next field mission",style=MaterialTheme.typography.titleLarge,color=AtlasGold)
             AtlasButton(onRecognition,Modifier.fillMaxWidth()){Text("Try visual star recognition")}
             OutlinedButton(onClick=onInference,modifier=Modifier.fillMaxWidth()){Text("Explore the trajectory privacy experiment")}
