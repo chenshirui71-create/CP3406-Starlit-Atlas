@@ -30,11 +30,16 @@ val badgeRules=mapOf("first_quiz" to "Complete one concept quiz","pattern_explor
 @Composable fun ExtendedProgressPanel(vm:ExpeditionViewModel=hiltViewModel()) {
  val journal by vm.journal.collectAsStateWithLifecycle();val error by vm.error.collectAsStateWithLifecycle()
  var expanded by rememberSaveable{mutableStateOf(false)}
+ val owner=LocalLifecycleOwner.current
+ var today by remember{mutableStateOf(LocalDate.now())}
+ LaunchedEffect(owner){owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED){while(true){today=LocalDate.now();kotlinx.coroutines.delay(30000)}}}
  val dates=journal.days.mapNotNull{runCatching{LocalDate.parse(it.date)}.getOrNull()}.toSet()
  AtlasPanel {
   Text("Your explorer journal",style=MaterialTheme.typography.titleLarge,color=AtlasGold)
-  AtlasPair(first={m->Column(m){AtlasGlyph("moon",Modifier.size(30.dp));Text("${activeStreak(dates,LocalDate.now())} days",style=MaterialTheme.typography.headlineMedium,color=AtlasGold);Text("Current learning streak")}},second={m->Column(m){AtlasGlyph("compass",Modifier.size(30.dp));Text("${journal.badges.size} / ${badgeNames.size}",style=MaterialTheme.typography.headlineMedium,color=AtlasGold);Text("Badges unlocked")}})
+  AtlasPair(first={m->Column(m){AtlasGlyph("moon",Modifier.size(30.dp));Text("${activeStreak(dates,today)} days",style=MaterialTheme.typography.headlineMedium,color=AtlasGold);Text("Current learning streak")}},second={m->Column(m){AtlasGlyph("compass",Modifier.size(30.dp));Text("${journal.badges.size} / ${badgeNames.size}",style=MaterialTheme.typography.headlineMedium,color=AtlasGold);Text("Badges unlocked")}})
   Text("Completed activities count by your device's local date. A streak can include yesterday when today has no activity. Taking a break never removes earned badges.",style=MaterialTheme.typography.bodySmall)
+  Text("Foreground learning time: ${journal.activeSeconds/60}m ${journal.activeSeconds%60}s",style=MaterialTheme.typography.titleMedium,color=AtlasMint)
+  Text("Counts time while a Learn activity is visible and resumed, saved in short intervals. This is not a measurement of attention; a sudden process exit may lose the last interval.",style=MaterialTheme.typography.bodySmall)
   OutlinedButton(onClick={expanded=!expanded}){Text(if(expanded)"Hide milestones" else "View badges and star patterns")}
   if(expanded) {
    badgeNames.forEach{(id,name)->val earned=journal.badges.firstOrNull{it.id==id};Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){AtlasGlyph(if(earned!=null)"compass" else "moon",Modifier.size(30.dp),if(earned!=null)AtlasGold else AtlasGoldMuted);Column(Modifier.weight(1f)){Text("$name · ${if(earned==null)"Not yet" else "Unlocked"}",style=MaterialTheme.typography.titleMedium);Text(badgeRules.getValue(id),style=MaterialTheme.typography.bodySmall);earned?.let{Text(Instant.ofEpochMilli(it.unlockedAt).atZone(ZoneId.systemDefault()).toLocalDate().toString(),style=MaterialTheme.typography.labelSmall)}}}
@@ -55,7 +60,7 @@ val badgeRules=mapOf("first_quiz" to "Complete one concept quiz","pattern_explor
  }
 }
 
-@Composable fun HomeSummaryPanel(onApod:()->Unit,vm:ExpeditionViewModel=hiltViewModel()) {
+@Composable fun HomeSummaryPanel(onApod:()->Unit,onSky:()->Unit,vm:ExpeditionViewModel=hiltViewModel()) {
  val forecasts by vm.forecasts.collectAsStateWithLifecycle();val presets by vm.presets.collectAsStateWithLifecycle()
  val snapshot by vm.snapshot.collectAsStateWithLifecycle();val busy by vm.busy.collectAsStateWithLifecycle();val error by vm.error.collectAsStateWithLifecycle()
  val daily by vm.repository.daily.collectAsStateWithLifecycle()
@@ -70,12 +75,17 @@ val badgeRules=mapOf("first_quiz" to "Complete one concept quiz","pattern_explor
   if(saved==null)Text("No forecast loaded for tonight. Update the summary for Singapore, or choose another area in Tonight's sky.")
   else {
     Text("${saved.area.name} · ${saved.date}")
-    PlanningScore(saved.cloud,saved.rain)
+    Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
+     AtlasGauge(saved.score,Modifier.size(62.dp))
+     Column(Modifier.weight(1f)){Text(saved.score?.let{"Planning score $it / 100"}?:"Planning score unavailable",color=AtlasGold);Text("Cloud ${saved.cloud?.let{"$it%"}?:"—"} · Rain ${saved.rain?.let{"$it%"}?:"—"}")}
+    }
+    Text("Simple weather-based learning rule; not a validated visibility or safety score. Open Tonight's sky for the formula and limits.",style=MaterialTheme.typography.bodySmall)
     Text("Saved at ${Instant.ofEpochMilli(saved.fetched)}${if(now-saved.fetched>=900000)" · older than 15 minutes" else ""}",style=MaterialTheme.typography.bodySmall)
   }
   AtlasRule()
   Text("ISS snapshot",style=MaterialTheme.typography.titleMedium,color=AtlasGold)
   snapshot?.let{Text(String.format(Locale.ENGLISH,"%.2f° latitude · %.2f° longitude",it.latitude,it.longitude));Text("At ${Instant.ofEpochSecond(it.timestampSeconds)} · provider-computed, not a sighting forecast",style=MaterialTheme.typography.bodySmall)}?:Text("No station snapshot loaded in this session.")
+  OutlinedButton(onClick=onSky){Text("Plan tonight")}
   AtlasButton(vm::summary,enabled=!busy){Text(if(busy)"Updating…" else "Update sky & ISS summary")}
   Text("This button connects to Open-Meteo (Singapore area) and wheretheiss.at. No background polling or learner records are sent.",style=MaterialTheme.typography.bodySmall)
   error?.let{Text(it,color=MaterialTheme.colorScheme.error)}
@@ -91,6 +101,7 @@ val badgeRules=mapOf("first_quiz" to "Complete one concept quiz","pattern_explor
 @Composable fun AdditionalPrivacyPanel(vm:ExpeditionViewModel=hiltViewModel()) {
  val context=LocalContext.current;val owner=LocalLifecycleOwner.current
  var allowed by remember{mutableStateOf(false)};var confirm by rememberSaveable{mutableStateOf(false)};var error by remember{mutableStateOf<String?>(null)}
+ val operationError by vm.error.collectAsStateWithLifecycle()
  val favorites by vm.favorites.collectAsStateWithLifecycle();val journal by vm.journal.collectAsStateWithLifecycle();val forecasts by vm.forecasts.collectAsStateWithLifecycle()
  LaunchedEffect(owner){owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED){allowed=ContextCompat.checkSelfPermission(context,Manifest.permission.ACCESS_COARSE_LOCATION)==PackageManager.PERMISSION_GRANTED}}
  AtlasPanel {
@@ -105,6 +116,7 @@ val badgeRules=mapOf("first_quiz" to "Complete one concept quiz","pattern_explor
   AtlasButton({confirm=true},danger=true){Text("Reset all local app data")}
   Text("Full reset uses Android's app-data reset: removes all learning records, favourites, cached forecasts, preferences and saved navigation state. It closes the app; reopen it to start again. Bundled content stays installed. Provider logs are not erased.",style=MaterialTheme.typography.bodySmall)
   error?.let{Text(it,color=MaterialTheme.colorScheme.error)}
+  operationError?.let{Text(it,color=MaterialTheme.colorScheme.error)}
  }
  if(confirm)AlertDialog(onDismissRequest={confirm=false},title={Text("Reset everything on this device?")},text={Text("All local records, favourites, settings and cached data will be removed. The app will close. This cannot be undone. You can manage location permission separately in Android settings.")},confirmButton={TextButton(onClick={confirm=false;try{val manager=context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager;if(!manager.clearApplicationUserData())error="Android could not reset app data. Use Android settings → Storage → Clear data."}catch(_:Exception){error="Reset unavailable. Use Android settings → Storage → Clear data."}}){Text("Reset all data")}},dismissButton={TextButton(onClick={confirm=false}){Text("Cancel")}})
 }

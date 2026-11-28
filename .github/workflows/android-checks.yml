@@ -39,6 +39,8 @@ jobs:
         run: python3 tools/validate_content_sql.py
       - name: Run JVM tests and compile app and device tests
         run: ./gradlew --no-daemon testDebugUnitTest assembleDebug assembleDebugAndroidTest
+      - name: Probe optional public APIs
+        run: python3 tools/probe_public_apis.py
       - name: Export generated Room schema for review
         run: |
           python3 - <<'PYSCHEMA'

@@ -44,9 +44,10 @@ class ExpeditionDatabaseTest {
   val db=db();val cache=cache();try{
    val repo=repo(db,cache);val rows=patterns.map{RecognitionAnswer(it.id,it.id)}
    repo.saveRecognition("one",rows,12,0);repo.saveRecognition("one",rows,12,0)
-   val journal=repo.rebuildJournal();assertEquals(1,journal.recognition.size);assertEquals(4,journal.days.single().questions);assertTrue(journal.badges.any{it.id=="pattern_explorer"})
+   repo.recordActive(12);repo.recordActive(8)
+   val journal=repo.rebuildJournal();assertEquals(20L,journal.activeSeconds);assertEquals(1,journal.recognition.size);assertEquals(4,journal.days.single().questions);assertTrue(journal.badges.any{it.id=="pattern_explorer"})
    val privacy=RoomPrivacyRepository(db,cache,object:SkyRepository{override suspend fun load(city:SkyCity):SkyLoad=error("unused");override suspend fun clearCache(){}})
-   privacy.deleteLearningHistory();assertTrue(repo.rebuildJournal().recognition.isEmpty());assertTrue(db.expeditionDao().badges().first().isEmpty())
+   privacy.deleteLearningHistory();assertTrue(repo.rebuildJournal().recognition.isEmpty());assertEquals(0L,repo.rebuildJournal().activeSeconds);assertTrue(db.expeditionDao().badges().first().isEmpty())
    try{repo.saveRecognition("stale",rows,12,0);fail("Old draft must not recreate records")}catch(_:HistoryClearedException){}
   }finally{db.close();cache.close()}
  }

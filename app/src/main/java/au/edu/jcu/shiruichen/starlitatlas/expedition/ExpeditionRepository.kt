@@ -29,7 +29,7 @@ import retrofit2.http.*
 }
 interface GeoApi {@GET("v1/search") suspend fun search(@Query("name") name:String,@Query("count") count:Int=5,@Query("language") language:String="en",@Query("format") format:String="json"):GeoReply}
 interface ApodApi {@GET("planetary/apod") suspend fun today(@Query("api_key") key:String,@Query("thumbs") thumbs:Boolean=false):Apod}
-data class Journal(val recognition:List<RecognitionEntity> = emptyList(),val days:List<DailyEntity> = emptyList(),val badges:List<BadgeEntity> = emptyList())
+data class Journal(val recognition:List<RecognitionEntity> = emptyList(),val days:List<DailyEntity> = emptyList(),val badges:List<BadgeEntity> = emptyList(),val activeSeconds:Long=0)
 
 @Singleton class ExpeditionRepository @Inject constructor(val db:AtlasDatabase,private val weatherCache:SkyCacheDatabase,private val skyApi:SkyApi,val issApi:IssApi, private val geo:GeoApi, private val nasa:ApodApi) {
  private val json=Json{ignoreUnknownKeys=true}
@@ -40,14 +40,18 @@ data class Journal(val recognition:List<RecognitionEntity> = emptyList(),val day
  val presetForecasts=weatherCache.cacheDao().observeAll().map{rows->rows.mapNotNull{runCatching{json.decodeFromString<SkyForecast>(it.payload)}.getOrNull()}}
  private val gate=Mutex()
  private var lastSkyRequest=0L
- private var generation=0L
  val daily=MutableStateFlow<Apod?>(null)
  val dailyImage=MutableStateFlow<Bitmap?>(null)
  private var apod:Apod?=null
  private var apodTick=0L
- val journal=combine(db.learningDao().allAttempts(),db.predictionDao().allAttempts(),dao.recognitions()){_,_,_->Unit}
+ val journal=combine(db.learningDao().allAttempts(),db.predictionDao().allAttempts(),dao.recognitions(),dao.studyTimes()){_,_,_,_->Unit}
     .mapLatest{rebuildJournal()}
 
+ suspend fun recordActive(seconds:Long)=db.withTransaction {
+    require(seconds in 1..60)
+    val day=LocalDate.now().toString();val previous=dao.readStudyTimes().firstOrNull{it.date==day}?.seconds?:0L
+    dao.studyTime(StudyTimeEntity(day,Math.addExact(previous,seconds)))
+ }
  suspend fun rebuildJournal():Journal=db.withTransaction {
     val quizzes=db.learningDao().readAttempts();val predictions=db.predictionDao().readAttempts();val visuals=dao.allRecognition()
     val events=quizzes.map{Triple(it.completedAt,it.questionCount,it.durationSeconds)}+predictions.map{Triple(it.completedAt,1,0L)}+visuals.map{Triple(it.completedAt,decodeAnswers(it.answers).size,it.seconds)}
@@ -61,8 +65,8 @@ data class Journal(val recognition:List<RecognitionEntity> = emptyList(),val day
        val dates=days.map{LocalDate.parse(it.date)}.toSet();val third=dates.sorted().firstOrNull{it.minusDays(1) in dates && it.minusDays(2) in dates}
        third?.let{add(BadgeEntity("three_days",it.atStartOfDay(zone).toInstant().toEpochMilli()))}
     }
-    dao.clearDays();dao.daily(days);dao.clearBadges();dao.badges(badges)
-    Journal(visuals,days,badges)
+    dao.clearDays();dao.daily(days);dao.badges(badges)
+    Journal(visuals,days,dao.readBadges(),dao.readStudyTimes().sumOf{it.seconds})
  }
  fun decodeAnswers(raw:String):List<RecognitionAnswer> = runCatching{json.decodeFromString<List<RecognitionAnswer>>(raw)}.getOrDefault(emptyList())
  suspend fun saveRecognition(id:String,answers:List<RecognitionAnswer>,seconds:Long,revision:Long)=db.withTransaction {
@@ -81,12 +85,12 @@ data class Journal(val recognition:List<RecognitionEntity> = emptyList(),val day
       require(android.os.SystemClock.elapsedRealtime()-lastSkyRequest>=5000 || lastSkyRequest==0L){"Wait five seconds before trying again."}
       lastSkyRequest=android.os.SystemClock.elapsedRealtime()
       val dto=skyApi.forecast(area.latitude,area.longitude,area.zone)
-      val zone=ZoneId.of(dto.timezone);val date=Instant.ofEpochMilli(now).atZone(zone).toLocalDate();val start=date.atTime(18,0).atZone(zone).toEpochSecond()
+      val zone=ZoneId.of(dto.timezone);val date=Instant.ofEpochMilli(now).atZone(zone).toLocalDate();val start=date.atTime(18,0).atZone(zone).toEpochSecond();val end=date.plusDays(1).atTime(6,0).atZone(zone).toEpochSecond();val expectedHours=((end-start)/3600).toInt()
       require(dto.hourly.time.zipWithNext().all{(a,b)->b-a==3600L})
-      val indices=dto.hourly.time.indices.filter{dto.hourly.time[it] in start until start+43200}
+      val indices=dto.hourly.time.indices.filter{dto.hourly.time[it] in start until end}
       fun summary(values:List<Int?>,unit:String?,max:Boolean):Int? {
           val vs=indices.map{values.getOrNull(it)}
-          if(unit!="%" || vs.size!=12 || vs.any{it==null || it !in 0..100})return null
+          if(unit!="%" || vs.size!=expectedHours || vs.any{it==null || it !in 0..100})return null
           return if(max)vs.maxOf{it!!} else vs.map{it!!}.average().toInt()
       }
       fun event(day:LocalDate,values:List<Long?>)=values.getOrNull(dto.daily.time.indexOfFirst{Instant.ofEpochSecond(it).atZone(zone).toLocalDate()==day})?.takeIf{it>0}
@@ -114,9 +118,7 @@ data class Journal(val recognition:List<RecognitionEntity> = emptyList(),val day
        val bounds=BitmapFactory.Options().apply{inJustDecodeBounds=true};BitmapFactory.decodeByteArray(bytes,0,bytes.size,bounds)
        require(bounds.outWidth>0 && bounds.outHeight>0)
        var sample=1;while(bounds.outWidth/sample>1600 || bounds.outHeight/sample>1600)sample*=2
-       requireNotNull(BitmapFactory.decodeByteArray(bytes,0,bytes.size,BitmapFactory.Options().apply{inSampleSize=sample})).also{dailyImage.value=it}
+       requireNotNull(BitmapFactory.decodeByteArray(bytes,0,bytes.size,BitmapFactory.Options().apply{inSampleSize=sample})).also{if(daily.value?.url==url)dailyImage.value=it}
     }
  }
- /** Serialises with all extension requests. The caller clears the OS app data for a full reset. */
- suspend fun prepareReset()=gate.withLock{generation++;apod=null;dao.clearFavorites();dao.clearCache()}
 }

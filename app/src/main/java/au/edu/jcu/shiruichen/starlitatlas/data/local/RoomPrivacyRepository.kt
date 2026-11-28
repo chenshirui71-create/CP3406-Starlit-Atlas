@@ -19,6 +19,7 @@ class RoomPrivacyRepository(private val database: AtlasDatabase, cache: SkyCache
         admin.deletePredictions()
         database.expeditionDao().clearRecognition()
         database.expeditionDao().clearDays()
+        database.expeditionDao().clearStudyTime()
         database.expeditionDao().clearBadges()
         admin.putRevision(HistoryRevisionEntity(generation = next))
     }

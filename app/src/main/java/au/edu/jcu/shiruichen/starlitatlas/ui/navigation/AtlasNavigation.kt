@@ -43,6 +43,7 @@ fun AtlasNavigation() {
     val selected=TopLevelDestination.entries.firstOrNull { destination ->
         currentDestination?.hierarchy?.any { it.hasRoute(destination.route::class) } == true
     }
+    StudyTimer(learning=currentDestination?.hierarchy?.any{it.hasRoute(LearnGraphRoute::class)}==true)
     ObservatoryScaffold(selected=selected,onSelect={ destination ->
         navController.navigate(destination.route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState=true }

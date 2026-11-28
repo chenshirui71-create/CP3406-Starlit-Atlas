@@ -33,17 +33,7 @@ fun HomeScreen(modifier: Modifier = Modifier,onLearn: () -> Unit = {},onIss: () 
         Text("Choose your next discovery",style=MaterialTheme.typography.headlineSmall,color=AtlasGold)
         AtlasPair(first={m->HomeTile("Read the sky","patterns","Open learning",onLearn,m)},
             second={m->HomeTile("Meet the ISS","iss","ISS Lab",onIss,m)})
-        AtlasPanel {
-            Row(horizontalArrangement=Arrangement.spacedBy(14.dp)) {
-                AtlasGlyph("moon",Modifier.size(64.dp))
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                    Text("Tonight's sky",style=MaterialTheme.typography.titleLarge,color=AtlasGold)
-                    Text("City forecast • no GPS",style=MaterialTheme.typography.bodySmall)
-                    AtlasButton(onSky) {Text("Plan tonight")}
-                }
-            }
-        }
-        au.edu.jcu.shiruichen.starlitatlas.expedition.HomeSummaryPanel(onApod)
+        au.edu.jcu.shiruichen.starlitatlas.expedition.HomeSummaryPanel(onApod,onSky)
         Text("Start offline. Connect only when you choose. Your learning records stay on this device.",style=MaterialTheme.typography.bodySmall)
     }
 }

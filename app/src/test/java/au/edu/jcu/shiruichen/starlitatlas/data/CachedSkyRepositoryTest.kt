@@ -79,6 +79,7 @@ class CachedSkyRepositoryTest {
     }
 
     private class FakeCache : SkyCacheDao {
+        override fun observeAll() = kotlinx.coroutines.flow.flowOf(rows.values.sortedByDescending { it.fetchedAtMillis })
         val rows = mutableMapOf<String, SkyCacheEntity>()
         override fun observeCount() = kotlinx.coroutines.flow.flowOf(rows.size)
         var failReads = false

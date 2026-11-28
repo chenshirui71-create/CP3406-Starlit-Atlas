@@ -8,11 +8,17 @@ import kotlinx.coroutines.flow.Flow
 @Entity(tableName="daily_stat") data class DailyEntity(@PrimaryKey val date:String,val questions:Int,val seconds:Long)
 @Entity(tableName="apod_favorite") data class FavoriteEntity(@PrimaryKey val date:String,val payload:String)
 @Entity(tableName="observation_cache") data class ObservationEntity(@PrimaryKey val areaKey:String,val fetched:Long,val payload:String)
+@Entity(tableName="study_time") data class StudyTimeEntity(@PrimaryKey val date:String,val seconds:Long)
 @Dao interface ExpeditionDao {
+ @Query("SELECT * FROM study_time ORDER BY date") fun studyTimes():Flow<List<StudyTimeEntity>>
+ @Query("SELECT * FROM study_time ORDER BY date") suspend fun readStudyTimes():List<StudyTimeEntity>
+ @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun studyTime(row:StudyTimeEntity)
+ @Query("DELETE FROM study_time") suspend fun clearStudyTime()
  @Insert(onConflict=OnConflictStrategy.IGNORE) suspend fun recognition(row:RecognitionEntity):Long
  @Query("SELECT * FROM recognition_attempt ORDER BY completedAt DESC") fun recognitions():Flow<List<RecognitionEntity>>
  @Query("SELECT * FROM recognition_attempt ORDER BY completedAt DESC") suspend fun allRecognition():List<RecognitionEntity>
  @Insert(onConflict=OnConflictStrategy.IGNORE) suspend fun badges(rows:List<BadgeEntity>)
+ @Query("SELECT * FROM badge ORDER BY unlockedAt") suspend fun readBadges():List<BadgeEntity>
  @Query("SELECT * FROM badge ORDER BY unlockedAt") fun badges():Flow<List<BadgeEntity>>
  @Insert(onConflict=OnConflictStrategy.REPLACE) suspend fun daily(rows:List<DailyEntity>)
  @Query("SELECT * FROM daily_stat ORDER BY date") fun days():Flow<List<DailyEntity>>

@@ -5,11 +5,12 @@ import java.time.*
 import kotlin.math.*
 
 @Serializable data class Area(val name:String,val latitude:Double,val longitude:Double,val zone:String="auto") {
-    init { require(latitude.isFinite() && latitude in -90.0..90.0 && longitude.isFinite() && longitude in -180.0..180.0);require(name.isNotBlank()) }
+    init { require(latitude.isFinite() && latitude in -90.0..90.0 && longitude.isFinite() && longitude in -180.0..180.0);require(name.isNotBlank());require(zone=="auto" || runCatching{ZoneId.of(zone)}.isSuccess) }
     val key:String get()="${round(latitude*10).toInt()}:${round(longitude*10).toInt()}:$zone"
     fun blurred()=copy(latitude=round(latitude*10)/10,longitude=round(longitude*10)/10)
 }
 @Serializable data class AreaForecast(val area:Area,val date:String,val fetched:Long,val cloud:Int?,val rain:Int?,val sunset:Long?,val sunrise:Long?) {
+    init {LocalDate.parse(date);ZoneId.of(area.zone);require(fetched>0);require(cloud==null || cloud in 0..100);require(rain==null || rain in 0..100)}
     val score:Int? get()=observingScore(cloud,rain)
     fun tonight(now:Long)=date==Instant.ofEpochMilli(now).atZone(ZoneId.of(area.zone)).toLocalDate().toString()
 }

@@ -7,7 +7,7 @@ import androidx.room.TypeConverters
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [CelestialObjectEntity::class, QuestionEntity::class, AttemptEntity::class, AnswerEntity::class, PredictionEntity::class, HistoryRevisionEntity::class, RecognitionEntity::class, BadgeEntity::class, DailyEntity::class, FavoriteEntity::class, ObservationEntity::class], version = 4, exportSchema = true)
+@Database(entities = [CelestialObjectEntity::class, QuestionEntity::class, AttemptEntity::class, AnswerEntity::class, PredictionEntity::class, HistoryRevisionEntity::class, RecognitionEntity::class, BadgeEntity::class, DailyEntity::class, FavoriteEntity::class, ObservationEntity::class, StudyTimeEntity::class], version = 4, exportSchema = true)
 @TypeConverters(LearningConverters::class)
 abstract class AtlasDatabase : RoomDatabase() {
     abstract fun expeditionDao(): ExpeditionDao
@@ -33,6 +33,7 @@ abstract class AtlasDatabase : RoomDatabase() {
                 db.execSQL("CREATE TABLE IF NOT EXISTS badge (id TEXT NOT NULL PRIMARY KEY, unlockedAt INTEGER NOT NULL)")
                 db.execSQL("CREATE TABLE IF NOT EXISTS daily_stat (date TEXT NOT NULL PRIMARY KEY, questions INTEGER NOT NULL, seconds INTEGER NOT NULL)")
                 db.execSQL("CREATE TABLE IF NOT EXISTS apod_favorite (date TEXT NOT NULL PRIMARY KEY, payload TEXT NOT NULL)")
+                db.execSQL("CREATE TABLE IF NOT EXISTS study_time (date TEXT NOT NULL PRIMARY KEY, seconds INTEGER NOT NULL)")
                 db.execSQL("CREATE TABLE IF NOT EXISTS observation_cache (areaKey TEXT NOT NULL PRIMARY KEY, fetched INTEGER NOT NULL, payload TEXT NOT NULL)")
             }
         }
