@@ -112,10 +112,10 @@ fun AtlasGlyph(kind: String, modifier: Modifier = Modifier, color: Color = Atlas
 }
 
 @Composable
-fun AtlasPair(first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -> Unit) {
+fun AtlasPair(first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -> Unit, minimumPairWidth: androidx.compose.ui.unit.Dp = 340.dp) {
     val scale=LocalDensity.current.fontScale
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        if(maxWidth<340.dp || scale>1.3f) Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {first(Modifier.fillMaxWidth());second(Modifier.fillMaxWidth())}
+        if(maxWidth<minimumPairWidth || scale>1.3f) Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {first(Modifier.fillMaxWidth());second(Modifier.fillMaxWidth())}
         else Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {first(Modifier.weight(1f));second(Modifier.weight(1f))}
     }
 }

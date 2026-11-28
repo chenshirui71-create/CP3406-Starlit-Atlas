@@ -22,3 +22,9 @@ Bundled Cormorant Garamond and Space Mono fonts retain their SIL OFL files in `d
 ## Scheme B observatory components (Phase 8)
 
 Original AI-assisted project code draws engraved frames, decorative glyphs and scales in `Observatory.kt` and the labelled dock in `ObservatoryScaffold.kt`. These are native Compose drawings with no third-party icon assets. Decorative instrument/planet glyphs do not represent a measured orbit, location, learning score or physical instrument reading. Gauges/bars bind only to the actual summary passed to the UI. The A–D concept image used illustrative sample data for design discussion and is not bundled as a dashboard or used as live data.
+
+## Phase 9 additions
+
+The four named constellation-pattern drawings, low-resolution world outlines, orbit overlays, synthetic trajectory plots and badge instruments are original Compose teaching schematics. They are not copied map tiles, official constellation boundaries or accurate observing charts. Pattern names and concepts are grounded in NASA StarChild / IAU; the finite trajectory activity illustrates a limited analogy to de Montjoye et al. (2013), not that paper's dataset or a universal identification rate.
+
+NASA APOD media are fetched only after an explicit action and retain each entry's date and creator credit. They are external copyrighted media, not bundled artwork authored by the student or covered by the original hero's provenance. The current API separates the article URL from the `hdurl` image resource; embedded/video entries open their NASA media page rather than autoplaying. NASA documentation: https://api.nasa.gov/assets/files/apod/APOD-APIs-and-RSS-info.pdf

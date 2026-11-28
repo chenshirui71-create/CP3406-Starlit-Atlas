@@ -47,7 +47,7 @@ import kotlin.random.Random
       PatternDrawing(actual,true,false)
       Text("Your choice: ${patterns.first{it.id==answer.selected}.name}")
       Text(actual.explanation)
-      AtlasPair(first={m->OutlinedButton(onClick={review--},enabled=review>0,modifier=m){Text("Previous review")}},second={m->OutlinedButton(onClick={review++},enabled=review<answers.lastIndex,modifier=m){Text("Next review")}})
+      AtlasPair(first={m->OutlinedButton(onClick={review--},enabled=review>0,modifier=m){Text("Previous review")}},second={m->OutlinedButton(onClick={review++},enabled=review<answers.lastIndex,modifier=m){Text("Next review")}},minimumPairWidth=280.dp)
     }
     AtlasButton(onAgain){Text("Start another pattern round")}
   } else {

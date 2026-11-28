@@ -34,14 +34,15 @@ val badgeRules=mapOf("first_quiz" to "Complete one concept quiz","pattern_explor
  var today by remember{mutableStateOf(LocalDate.now())}
  LaunchedEffect(owner){owner.lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED){while(true){today=LocalDate.now();kotlinx.coroutines.delay(30000)}}}
  val dates=journal.days.mapNotNull{runCatching{LocalDate.parse(it.date)}.getOrNull()}.toSet()
+ val streak=activeStreak(dates,today)
  AtlasPanel {
   Text("Your explorer journal",style=MaterialTheme.typography.titleLarge,color=AtlasGold)
-  AtlasPair(first={m->Column(m){AtlasGlyph("moon",Modifier.size(30.dp));Text("${activeStreak(dates,today)} days",style=MaterialTheme.typography.headlineMedium,color=AtlasGold);Text("Current learning streak")}},second={m->Column(m){AtlasGlyph("compass",Modifier.size(30.dp));Text("${journal.badges.size} / ${badgeNames.size}",style=MaterialTheme.typography.headlineMedium,color=AtlasGold);Text("Badges unlocked")}})
-  Text("Completed activities count by your device's local date. A streak can include yesterday when today has no activity. Taking a break never removes earned badges.",style=MaterialTheme.typography.bodySmall)
+  AtlasPair(first={m->Column(m){AtlasGlyph("moon",Modifier.size(30.dp));Text("$streak ${if(streak==1)"day" else "days"}",style=MaterialTheme.typography.headlineMedium,color=AtlasGold);Text("Current learning streak")}},second={m->Column(m){AtlasGlyph("compass",Modifier.size(30.dp));Text("${journal.badges.size} / ${badgeNames.size}",style=MaterialTheme.typography.headlineMedium,color=AtlasGold);Text("Badges unlocked")}},minimumPairWidth=280.dp)
   Text("Foreground learning time: ${journal.activeSeconds/60}m ${journal.activeSeconds%60}s",style=MaterialTheme.typography.titleMedium,color=AtlasMint)
-  Text("Counts time while a Learn activity is visible and resumed, saved in short intervals. This is not a measurement of attention; a sudden process exit may lose the last interval.",style=MaterialTheme.typography.bodySmall)
   OutlinedButton(onClick={expanded=!expanded}){Text(if(expanded)"Hide milestones" else "View badges and star patterns")}
   if(expanded) {
+  Text("Completed activities count by your device's local date. A streak can include yesterday when today has no activity. Taking a break never removes earned badges.",style=MaterialTheme.typography.bodySmall)
+  Text("Counts time while a Learn activity is visible and resumed, saved in short intervals. This is not a measurement of attention; a sudden process exit may lose the last interval.",style=MaterialTheme.typography.bodySmall)
    badgeNames.forEach{(id,name)->val earned=journal.badges.firstOrNull{it.id==id};Row(horizontalArrangement=Arrangement.spacedBy(10.dp)){AtlasGlyph(if(earned!=null)"compass" else "moon",Modifier.size(30.dp),if(earned!=null)AtlasGold else AtlasGoldMuted);Column(Modifier.weight(1f)){Text("$name · ${if(earned==null)"Not yet" else "Unlocked"}",style=MaterialTheme.typography.titleMedium);Text(badgeRules.getValue(id),style=MaterialTheme.typography.bodySmall);earned?.let{Text(Instant.ofEpochMilli(it.unlockedAt).atZone(ZoneId.systemDefault()).toLocalDate().toString(),style=MaterialTheme.typography.labelSmall)}}}
    }
    Text("Star-pattern practice",style=MaterialTheme.typography.titleLarge,color=AtlasGold)

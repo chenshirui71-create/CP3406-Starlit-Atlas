@@ -71,7 +71,7 @@ fun PrivacyContent(state: PrivacyUiState, onRetry: () -> Unit, onDeleteHistory: 
         OutlinedButton(onClick = onClearWeather, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
             Text("Clear weather cache")
         }
-        Text("Removes downloaded forecasts. It does not reset quiz or ISS results. A new explicit forecast load may save another cache entry.", style = MaterialTheme.typography.bodySmall)
+        Text("Removes preset-city forecasts. Searched-area forecasts have a separate clear button below. It does not reset quiz or ISS results. A new explicit forecast load may save another cache entry.", style = MaterialTheme.typography.bodySmall)
         extra()
     }
     if (confirm) AlertDialog(
