@@ -27,6 +27,8 @@ fun PredictionEntity.asModel() = PredictionAttempt(sessionId, completedAt, sourc
 
 @Dao
 interface PredictionDao {
+    @Query("SELECT * FROM iss_prediction ORDER BY completedAt") fun allAttempts(): Flow<List<PredictionEntity>>
+    @Query("SELECT * FROM iss_prediction ORDER BY completedAt") suspend fun readAttempts(): List<PredictionEntity>
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insert(row: PredictionEntity): Long
     @Query("SELECT * FROM iss_prediction WHERE sessionId = :id") suspend fun find(id: String): PredictionEntity?
     @Query("SELECT COUNT(*) AS attempts, AVG(errorKm) AS averageErrorKm, MAX(score) AS bestScore FROM iss_prediction")

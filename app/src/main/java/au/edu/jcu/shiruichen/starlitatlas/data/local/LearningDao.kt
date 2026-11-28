@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface LearningDao {
+    @Query("SELECT * FROM quiz_attempt ORDER BY completedAt") fun allAttempts(): Flow<List<AttemptEntity>>
+    @Query("SELECT * FROM quiz_attempt ORDER BY completedAt") suspend fun readAttempts(): List<AttemptEntity>
     @Query("SELECT COUNT(*) FROM quiz_question") suspend fun questionCount(): Int
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertObjects(rows: List<CelestialObjectEntity>)
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertQuestions(rows: List<QuestionEntity>)

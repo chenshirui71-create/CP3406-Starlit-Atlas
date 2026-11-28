@@ -16,6 +16,7 @@ data class SkyCacheEntity(@PrimaryKey val cityId: String, val fetchedAtMillis: L
 
 @Dao
 interface SkyCacheDao {
+    @Query("SELECT * FROM weather_cache ORDER BY fetchedAtMillis DESC") fun observeAll(): Flow<List<SkyCacheEntity>>
     @Query("SELECT COUNT(*) FROM weather_cache") fun observeCount(): Flow<Int>
     @Query("SELECT * FROM weather_cache WHERE cityId = :cityId") suspend fun get(cityId: String): SkyCacheEntity?
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun put(row: SkyCacheEntity)

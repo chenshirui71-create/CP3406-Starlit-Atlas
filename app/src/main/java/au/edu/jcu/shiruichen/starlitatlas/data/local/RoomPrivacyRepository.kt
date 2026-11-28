@@ -17,6 +17,9 @@ class RoomPrivacyRepository(private val database: AtlasDatabase, cache: SkyCache
         val next = Math.addExact(admin.generation() ?: 0, 1L)
         admin.deleteQuizHistory() // Answer rows cascade with the attempt foreign key.
         admin.deletePredictions()
+        database.expeditionDao().clearRecognition()
+        database.expeditionDao().clearDays()
+        database.expeditionDao().clearBadges()
         admin.putRevision(HistoryRevisionEntity(generation = next))
     }
 

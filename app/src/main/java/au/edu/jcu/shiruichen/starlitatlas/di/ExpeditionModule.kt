@@ -1,0 +1,23 @@
+package au.edu.jcu.shiruichen.starlitatlas.di
+
+import au.edu.jcu.shiruichen.starlitatlas.expedition.*
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+import kotlinx.serialization.json.Json
+import okhttp3.OkHttpClient
+import okhttp3.MediaType.Companion.toMediaType
+import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
+import java.util.concurrent.TimeUnit
+
+@Module @InstallIn(SingletonComponent::class)
+object ExpeditionModule {
+ private fun retrofit(base:String):Retrofit=Retrofit.Builder().baseUrl(base)
+  .client(OkHttpClient.Builder().connectTimeout(10,TimeUnit.SECONDS).readTimeout(15,TimeUnit.SECONDS).callTimeout(20,TimeUnit.SECONDS).build())
+  .addConverterFactory(Json{ignoreUnknownKeys=true}.asConverterFactory("application/json".toMediaType())).build()
+ @Provides @Singleton fun geo():GeoApi=retrofit("https://geocoding-api.open-meteo.com/").create(GeoApi::class.java)
+ @Provides @Singleton fun apod():ApodApi=retrofit("https://api.nasa.gov/").create(ApodApi::class.java)
+}
