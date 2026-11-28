@@ -22,16 +22,22 @@ data class SkyUiState(
     val loading: Boolean = false,
     val result: SkyLoad? = null,
     val error: String? = null,
-    val message: String? = null
+    val message: String? = null,
 )
 
 @HiltViewModel
-class SkyViewModel @Inject constructor(
-    private val repository: SkyRepository,
-    private val saved: SavedStateHandle
-) : ViewModel() {
-    private val mutableState = MutableStateFlow(SkyUiState(city = SkyCity.entries
-        .firstOrNull { it.name == saved.get<String>("skyCity") } ?: SkyCity.SINGAPORE))
+class SkyViewModel
+@Inject
+constructor(private val repository: SkyRepository, private val saved: SavedStateHandle) :
+    ViewModel() {
+    private val mutableState =
+        MutableStateFlow(
+            SkyUiState(
+                city =
+                    SkyCity.entries.firstOrNull { it.name == saved.get<String>("skyCity") }
+                        ?: SkyCity.SINGAPORE
+            )
+        )
     val state = mutableState.asStateFlow()
     private var job: Job? = null
 
@@ -47,31 +53,54 @@ class SkyViewModel @Inject constructor(
         if (state.value.loading) return
         val city = state.value.city
         mutableState.update { it.copy(loading = true, error = null, message = null) }
-        job = viewModelScope.launch {
-            try {
-                val result = repository.load(city)
-                if (state.value.city == city) mutableState.value = SkyUiState(city = city, result = result)
-            } catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: Exception) {
-                val message = when (error) {
-                    is IOException -> "Could not connect. Check your connection and retry."
-                    is HttpException -> "The weather service is unavailable. Try again later."
-                    else -> "Forecast unavailable. Wait a few seconds and retry."
+        job =
+            viewModelScope.launch {
+                try {
+                    val result = repository.load(city)
+                    if (state.value.city == city)
+                        mutableState.value = SkyUiState(city = city, result = result)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    val message =
+                        when (error) {
+                            is IOException -> "Could not connect. Check your connection and retry."
+                            is HttpException ->
+                                "The weather service is unavailable. Try again later."
+                            else -> "Forecast unavailable. Wait a few seconds and retry."
+                        }
+                    if (state.value.city == city)
+                        mutableState.update {
+                            it.copy(loading = false, result = null, error = message)
+                        }
                 }
-                if (state.value.city == city) mutableState.update { it.copy(loading = false, result = null, error = message) }
             }
-        }
     }
 
     fun clearCache() {
         if (state.value.loading) return
         mutableState.update { it.copy(loading = true, error = null) }
-        job = viewModelScope.launch {
-            try {
-                repository.clearCache()
-                mutableState.update { it.copy(loading = false, result = null, message = "Weather cache deleted. Quiz records are unchanged.") }
-            } catch (cancelled: CancellationException) { throw cancelled }
-            catch (_: Exception) { mutableState.update { it.copy(loading = false, error = "Could not delete the weather cache. Try again.") } }
-        }
+        job =
+            viewModelScope.launch {
+                try {
+                    repository.clearCache()
+                    mutableState.update {
+                        it.copy(
+                            loading = false,
+                            result = null,
+                            message = "Weather cache deleted. Quiz records are unchanged.",
+                        )
+                    }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    mutableState.update {
+                        it.copy(
+                            loading = false,
+                            error = "Could not delete the weather cache. Try again.",
+                        )
+                    }
+                }
+            }
     }
 }

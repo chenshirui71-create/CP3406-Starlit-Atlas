@@ -12,9 +12,13 @@ import org.junit.Test
 /** Bare text above the starfield must remain readable without a wrapping Surface. */
 class ThemeDefaultsTest {
     @get:Rule val compose = createComposeRule()
-    @Test fun unframedBodyTextInheritsIvory() {
+
+    @Test
+    fun unframedBodyTextInheritsIvory() {
         compose.setContent { StarlitAtlasTheme { Text("Saved on this device") } }
-        compose.onNodeWithText("Saved on this device").performSemanticsAction(SemanticsActions.GetTextLayoutResult) { get ->
+        compose.onNodeWithText("Saved on this device").performSemanticsAction(
+            SemanticsActions.GetTextLayoutResult
+        ) { get ->
             val results = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
             get(results)
             assertEquals(AtlasIvory, results.single().layoutInput.style.color)

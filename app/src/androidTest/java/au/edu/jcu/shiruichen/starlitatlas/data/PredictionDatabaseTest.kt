@@ -16,32 +16,71 @@ import org.junit.Assert.*
 import org.junit.Test
 
 /** Compiles the actual previous four-table definition to create a genuine v1 database. */
-@Database(entities = [CelestialObjectEntity::class, QuestionEntity::class, AttemptEntity::class, AnswerEntity::class], version = 1, exportSchema = false)
+@Database(
+    entities =
+        [
+            CelestialObjectEntity::class,
+            QuestionEntity::class,
+            AttemptEntity::class,
+            AnswerEntity::class,
+        ],
+    version = 1,
+    exportSchema = false,
+)
 @TypeConverters(LearningConverters::class)
-abstract class LegacyAtlasV1 : RoomDatabase() { abstract fun learningDao(): LearningDao }
+abstract class LegacyAtlasV1 : RoomDatabase() {
+    abstract fun learningDao(): LearningDao
+}
 
 class PredictionDatabaseTest {
-    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
+    private val context
+        get() = InstrumentationRegistry.getInstrumentation().targetContext
 
-    @Test fun migrationPreservesOldQuizResultsAndAddsPredictionStorage() = runBlocking {
+    @Test
+    fun migrationPreservesOldQuizResultsAndAddsPredictionStorage() = runBlocking {
         val name = "migration-${UUID.randomUUID()}.db"
         val old = Room.databaseBuilder(context, LegacyAtlasV1::class.java, name).build()
         try {
-            old.learningDao().insertAttempt(AttemptEntity("old-round", LearningTopic.PLANETS, Difficulty.EASY, 1000, 4, 3, 60))
-            old.learningDao().insertAnswers(listOf(AnswerEntity("old-round", "q", 0, "Question", "A", "A", "Why", true)))
-        } finally { old.close() }
-        val upgraded = Room.databaseBuilder(context, AtlasDatabase::class.java, name)
-            .addMigrations(*AtlasDatabase.MIGRATIONS).build()
+            old.learningDao()
+                .insertAttempt(
+                    AttemptEntity(
+                        "old-round",
+                        LearningTopic.PLANETS,
+                        Difficulty.EASY,
+                        1000,
+                        4,
+                        3,
+                        60,
+                    )
+                )
+            old.learningDao()
+                .insertAnswers(
+                    listOf(AnswerEntity("old-round", "q", 0, "Question", "A", "A", "Why", true))
+                )
+        } finally {
+            old.close()
+        }
+        val upgraded =
+            Room.databaseBuilder(context, AtlasDatabase::class.java, name)
+                .addMigrations(*AtlasDatabase.MIGRATIONS)
+                .build()
         try {
             assertEquals(1, upgraded.learningDao().observeSummary().first().attempts)
             assertEquals(3, upgraded.learningDao().observeSummary().first().correct)
-            assertEquals(1, upgraded.learningDao().observeResult("old-round").first()!!.answers.size)
+            assertEquals(
+                1,
+                upgraded.learningDao().observeResult("old-round").first()!!.answers.size,
+            )
             upgraded.predictionDao().insert(row())
             assertEquals(100, upgraded.predictionDao().find("new-round")?.score)
-        } finally { upgraded.close(); context.deleteDatabase(name) }
+        } finally {
+            upgraded.close()
+            context.deleteDatabase(name)
+        }
     }
 
-    @Test fun duplicateSubmissionIsCountedOnceAndResultsAreSeparatedFromQuizzes() = runBlocking {
+    @Test
+    fun duplicateSubmissionIsCountedOnceAndResultsAreSeparatedFromQuizzes() = runBlocking {
         val database = Room.inMemoryDatabaseBuilder(context, AtlasDatabase::class.java).build()
         try {
             val repository = RoomPredictionRepository(fakeApi(), database, WallClock { 1_600_000L })
@@ -52,27 +91,50 @@ class PredictionDatabaseTest {
             assertEquals(1, repository.summary.first().attempts)
             assertEquals(0, database.learningDao().observeSummary().first().attempts)
             assertEquals(100, repository.summary.first().bestScore)
-        } finally { database.close() }
+        } finally {
+            database.close()
+        }
     }
 
-    @Test fun responseOrderDoesNotChangeWhichSampleIsTheTarget() = runBlocking {
+    @Test
+    fun responseOrderDoesNotChangeWhichSampleIsTheTarget() = runBlocking {
         val database = Room.inMemoryDatabaseBuilder(context, AtlasDatabase::class.java).build()
         try {
-            val round = RoomPredictionRepository(fakeApi(), database, WallClock { 1_600_000L }).prepare()
+            val round =
+                RoomPredictionRepository(fakeApi(), database, WallClock { 1_600_000L }).prepare()
             assertEquals(1000L, round.earlier.timestampSeconds)
             assertEquals(1600L, round.current.timestampSeconds)
             assertEquals(2200L, round.target.timestampSeconds)
-        } finally { database.close() }
+        } finally {
+            database.close()
+        }
     }
 
-    private fun row() = PredictionEntity("new-round", 2000, 1600, 2200, 10.0, 20.0,
-        20.0, 40.0, 20.0, 40.0, 0.0, 100)
+    private fun row() =
+        PredictionEntity(
+            "new-round",
+            2000,
+            1600,
+            2200,
+            10.0,
+            20.0,
+            20.0,
+            40.0,
+            20.0,
+            40.0,
+            0.0,
+            100,
+        )
 
-    private fun fakeApi() = object : IssApi {
-        override suspend fun position(units: String) = error("Unused")
-        override suspend fun positions(timestamps: String, units: String) = listOf(
-            IssPositionDto(25544, 20.0, 40.0, 408.0, 2200, units),
-            IssPositionDto(25544, 0.0, 0.0, 408.0, 1000, units),
-            IssPositionDto(25544, 10.0, 20.0, 408.0, 1600, units))
-    }
+    private fun fakeApi() =
+        object : IssApi {
+            override suspend fun position(units: String) = error("Unused")
+
+            override suspend fun positions(timestamps: String, units: String) =
+                listOf(
+                    IssPositionDto(25544, 20.0, 40.0, 408.0, 2200, units),
+                    IssPositionDto(25544, 0.0, 0.0, 408.0, 1000, units),
+                    IssPositionDto(25544, 10.0, 20.0, 408.0, 1600, units),
+                )
+        }
 }

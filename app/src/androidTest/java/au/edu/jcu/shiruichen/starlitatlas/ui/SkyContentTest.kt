@@ -19,7 +19,8 @@ import org.junit.Test
 class SkyContentTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun cityChoiceDoesNotConnectUntilLoadIsPressed() {
+    @Test
+    fun cityChoiceDoesNotConnectUntilLoadIsPressed() {
         var state by mutableStateOf(SkyUiState())
         var loads = 0
         compose.setContent {
@@ -28,14 +29,20 @@ class SkyContentTest {
             }
         }
         compose.onNodeWithText("Brisbane").performScrollTo().performClick()
-        compose.runOnIdle { assertEquals(SkyCity.BRISBANE, state.city); assertEquals(0, loads) }
+        compose.runOnIdle {
+            assertEquals(SkyCity.BRISBANE, state.city)
+            assertEquals(0, loads)
+        }
         compose.onNodeWithText("Load tonight's forecast").performScrollTo().performClick()
         compose.runOnIdle { assertEquals(1, loads) }
     }
 
-    @Test fun errorsRemainVisibleWithoutBlockingOfflineNavigation() {
+    @Test
+    fun errorsRemainVisibleWithoutBlockingOfflineNavigation() {
         compose.setContent {
-            StarlitAtlasTheme { SkyContent(SkyUiState(error = "Forecast unavailable."), {}, {}, {}, {}) }
+            StarlitAtlasTheme {
+                SkyContent(SkyUiState(error = "Forecast unavailable."), {}, {}, {}, {})
+            }
         }
         compose.onNodeWithText("Forecast unavailable.").performScrollTo().assertIsDisplayed()
     }

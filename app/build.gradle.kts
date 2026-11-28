@@ -10,10 +10,11 @@ plugins {
 }
 
 // Secrets such as the NASA API key live in local.properties (git-ignored), never in source control.
-val localProperties = Properties().apply {
-    val file = rootProject.file("local.properties")
-    if (file.exists()) file.inputStream().use { load(it) }
-}
+val localProperties =
+    Properties().apply {
+        val file = rootProject.file("local.properties")
+        if (file.exists()) file.inputStream().use { load(it) }
+    }
 
 android {
     namespace = "au.edu.jcu.shiruichen.starlitatlas"
@@ -31,7 +32,7 @@ android {
         buildConfigField(
             "String",
             "NASA_API_KEY",
-            "\"${localProperties.getProperty("nasa.api.key", "DEMO_KEY")}\""
+            "\"${localProperties.getProperty("nasa.api.key", "DEMO_KEY")}\"",
         )
     }
 
@@ -40,7 +41,7 @@ android {
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
         }
     }
@@ -49,18 +50,14 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions {
-        jvmTarget = "17"
-    }
+    kotlinOptions { jvmTarget = "17" }
     buildFeatures {
         compose = true
         buildConfig = true
     }
     sourceSets.getByName("test").resources.srcDir("src/main/assets")
 
-    testOptions {
-        unitTests.isReturnDefaultValues = true
-    }
+    testOptions { unitTests.isReturnDefaultValues = true }
 }
 
 dependencies {

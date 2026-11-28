@@ -9,9 +9,14 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SkyCacheDatabaseTest {
-    @Test fun cityKeysReplaceOnlyTheirOwnRowAndExpiredRowsAreRemoved() = runBlocking {
-        val database = Room.inMemoryDatabaseBuilder(InstrumentationRegistry.getInstrumentation().targetContext,
-            SkyCacheDatabase::class.java).build()
+    @Test
+    fun cityKeysReplaceOnlyTheirOwnRowAndExpiredRowsAreRemoved() = runBlocking {
+        val database =
+            Room.inMemoryDatabaseBuilder(
+                    InstrumentationRegistry.getInstrumentation().targetContext,
+                    SkyCacheDatabase::class.java,
+                )
+                .build()
         try {
             val dao = database.cacheDao()
             dao.put(SkyCacheEntity("SINGAPORE", 100, "old"))
@@ -24,6 +29,8 @@ class SkyCacheDatabaseTest {
             assertNotNull(dao.get("SINGAPORE"))
             dao.clear()
             assertNull(dao.get("SINGAPORE"))
-        } finally { database.close() }
+        } finally {
+            database.close()
+        }
     }
 }

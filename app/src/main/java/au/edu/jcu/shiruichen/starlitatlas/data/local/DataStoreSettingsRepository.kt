@@ -19,9 +19,9 @@ import kotlinx.coroutines.flow.map
 
 /** [SettingsRepository] backed by Preferences DataStore. */
 @Singleton
-class DataStoreSettingsRepository @Inject constructor(
-    private val dataStore: DataStore<Preferences>
-) : SettingsRepository {
+class DataStoreSettingsRepository
+@Inject
+constructor(private val dataStore: DataStore<Preferences>) : SettingsRepository {
 
     private object Keys {
         val CALM_MODE = booleanPreferencesKey("calm_mode")
@@ -31,23 +31,25 @@ class DataStoreSettingsRepository @Inject constructor(
         val DIFFICULTY = stringPreferencesKey("difficulty")
     }
 
-    override val settings: Flow<UserSettings> = dataStore.data
-        .catch { error ->
-            // A corrupted read should fall back to defaults rather than crash the app.
-            if (error is IOException) emit(emptyPreferences()) else throw error
-        }
-        .map { prefs ->
-            val defaults = UserSettings()
-            UserSettings(
-                calmMode = prefs[Keys.CALM_MODE] ?: defaults.calmMode,
-                soundEffects = prefs[Keys.SOUND_EFFECTS] ?: defaults.soundEffects,
-                ambientMusic = prefs[Keys.AMBIENT_MUSIC] ?: defaults.ambientMusic,
-                volume = prefs[Keys.VOLUME] ?: defaults.volume,
-                difficulty = prefs[Keys.DIFFICULTY]
-                    ?.let { name -> runCatching { Difficulty.valueOf(name) }.getOrNull() }
-                    ?: defaults.difficulty
-            )
-        }
+    override val settings: Flow<UserSettings> =
+        dataStore.data
+            .catch { error ->
+                // A corrupted read should fall back to defaults rather than crash the app.
+                if (error is IOException) emit(emptyPreferences()) else throw error
+            }
+            .map { prefs ->
+                val defaults = UserSettings()
+                UserSettings(
+                    calmMode = prefs[Keys.CALM_MODE] ?: defaults.calmMode,
+                    soundEffects = prefs[Keys.SOUND_EFFECTS] ?: defaults.soundEffects,
+                    ambientMusic = prefs[Keys.AMBIENT_MUSIC] ?: defaults.ambientMusic,
+                    volume = prefs[Keys.VOLUME] ?: defaults.volume,
+                    difficulty =
+                        prefs[Keys.DIFFICULTY]?.let { name ->
+                            runCatching { Difficulty.valueOf(name) }.getOrNull()
+                        } ?: defaults.difficulty,
+                )
+            }
 
     override suspend fun setCalmMode(enabled: Boolean) {
         dataStore.edit { it[Keys.CALM_MODE] = enabled }

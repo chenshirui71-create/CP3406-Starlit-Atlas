@@ -11,10 +11,15 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
-@Module @InstallIn(SingletonComponent::class)
+@Module
+@InstallIn(SingletonComponent::class)
 object LearningModule {
-    @Provides @Singleton fun database(@ApplicationContext context: Context): AtlasDatabase =
+    @Provides
+    @Singleton
+    fun database(@ApplicationContext context: Context): AtlasDatabase =
         Room.databaseBuilder(context, AtlasDatabase::class.java, "starlit_learning.db")
-            .addMigrations(*AtlasDatabase.MIGRATIONS).build()
+            .addMigrations(*AtlasDatabase.MIGRATIONS)
+            .build()
+
     @Provides @Singleton fun repository(impl: RoomLearningRepository): LearningRepository = impl
 }

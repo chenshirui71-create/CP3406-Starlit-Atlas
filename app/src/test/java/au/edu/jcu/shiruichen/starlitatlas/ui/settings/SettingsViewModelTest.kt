@@ -17,8 +17,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class SettingsViewModelTest {
 
-    @get:Rule
-    val mainDispatcherRule = MainDispatcherRule()
+    @get:Rule val mainDispatcherRule = MainDispatcherRule()
 
     private lateinit var viewModel: SettingsViewModel
 
@@ -38,7 +37,7 @@ class SettingsViewModelTest {
     @Test
     fun `turning on calm mode is reflected in settings`() = runTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.settings.collect { }
+            viewModel.settings.collect {}
         }
 
         viewModel.setCalmMode(true)
@@ -49,7 +48,7 @@ class SettingsViewModelTest {
     @Test
     fun `volume above range is clamped to one`() = runTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.settings.collect { }
+            viewModel.settings.collect {}
         }
 
         viewModel.setVolume(1.7f)
@@ -60,7 +59,7 @@ class SettingsViewModelTest {
     @Test
     fun `volume below range is clamped to zero`() = runTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.settings.collect { }
+            viewModel.settings.collect {}
         }
 
         viewModel.setVolume(-3f)
@@ -71,7 +70,7 @@ class SettingsViewModelTest {
     @Test
     fun `changing difficulty updates settings`() = runTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
-            viewModel.settings.collect { }
+            viewModel.settings.collect {}
         }
 
         viewModel.setDifficulty(Difficulty.HARD)

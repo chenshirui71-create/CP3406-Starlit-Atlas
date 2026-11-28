@@ -4,6 +4,7 @@ import au.edu.jcu.shiruichen.starlitatlas.domain.model.IssPosition
 
 interface IssRepository {
     fun cachedPosition(): IssPosition?
+
     suspend fun fetchPosition(): IssPosition
 }
 

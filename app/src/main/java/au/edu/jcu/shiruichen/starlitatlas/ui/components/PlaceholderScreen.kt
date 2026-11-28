@@ -17,14 +17,11 @@ fun PlaceholderScreen(
     title: String,
     cardTitle: String,
     message: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = modifier
-            .fillMaxSize()
-            .statusBarsPadding()
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+        modifier = modifier.fillMaxSize().statusBarsPadding().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         Text(text = title, style = MaterialTheme.typography.headlineLarge)
         ParchmentCard(title = cardTitle) {

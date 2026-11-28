@@ -15,14 +15,16 @@ import org.junit.Test
 class IssViewModelTest {
     @get:Rule val main = MainDispatcherRule()
 
-    @Test fun `opening lab does not start network requests`() {
+    @Test
+    fun `opening lab does not start network requests`() {
         val repository = FakeIssRepository()
         val vm = IssViewModel(repository, SavedStateHandle())
         assertEquals(0, repository.requests)
         assertNull(vm.state.value.position)
     }
 
-    @Test fun `failed refresh keeps last sample and shows recoverable error`() = runTest {
+    @Test
+    fun `failed refresh keeps last sample and shows recoverable error`() = runTest {
         val repository = FakeIssRepository()
         val vm = IssViewModel(repository, SavedStateHandle())
         vm.refresh()
@@ -34,7 +36,8 @@ class IssViewModelTest {
         assertFalse(vm.state.value.loading)
     }
 
-    @Test fun `challenge locks first choice and restores it for the same snapshot`() = runTest {
+    @Test
+    fun `challenge locks first choice and restores it for the same snapshot`() = runTest {
         val repository = FakeIssRepository()
         val saved = SavedStateHandle()
         val vm = IssViewModel(repository, saved)
@@ -47,19 +50,23 @@ class IssViewModelTest {
         assertEquals(LatitudeRegion.SOUTH, IssViewModel(repository, saved).state.value.choice)
     }
 
-    @Test fun `new snapshot resets challenge`() = runTest {
+    @Test
+    fun `new snapshot resets challenge`() = runTest {
         val repository = FakeIssRepository()
         val vm = IssViewModel(repository, SavedStateHandle())
-        vm.refresh(); vm.choose(LatitudeRegion.SOUTH)
+        vm.refresh()
+        vm.choose(LatitudeRegion.SOUTH)
         repository.next = IssPosition(25.0, 20.0, 400.0, 101)
         vm.refresh()
         assertNull(vm.state.value.choice)
     }
 
-    @Test fun `repeated refresh taps do not launch concurrent calls`() = runTest {
+    @Test
+    fun `repeated refresh taps do not launch concurrent calls`() = runTest {
         val repository = FakeIssRepository().apply { gate = CompletableDeferred() }
         val vm = IssViewModel(repository, SavedStateHandle())
-        vm.refresh(); vm.refresh()
+        vm.refresh()
+        vm.refresh()
         assertEquals(1, repository.requests)
         assertTrue(vm.state.value.loading)
         repository.gate!!.complete(Unit)
@@ -72,7 +79,9 @@ class IssViewModelTest {
         var cache: IssPosition? = null
         var error: Exception? = null
         var gate: CompletableDeferred<Unit>? = null
+
         override fun cachedPosition() = cache
+
         override suspend fun fetchPosition(): IssPosition {
             requests++
             gate?.await()

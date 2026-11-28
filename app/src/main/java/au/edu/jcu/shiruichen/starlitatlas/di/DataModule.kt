@@ -12,9 +12,8 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
 // One DataStore instance per file is required, so it is declared once at top level.
-private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
-    name = "starlit_settings"
-)
+private val Context.settingsDataStore: DataStore<Preferences> by
+    preferencesDataStore(name = "starlit_settings")
 
 /** Provides storage primitives shared across the app. */
 @Module

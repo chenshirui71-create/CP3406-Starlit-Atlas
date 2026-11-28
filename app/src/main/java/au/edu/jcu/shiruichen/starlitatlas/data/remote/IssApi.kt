@@ -10,8 +10,10 @@ interface IssApi {
     suspend fun position(@Query("units") units: String = "kilometers"): IssPositionDto
 
     @GET("satellites/25544/positions")
-    suspend fun positions(@Query("timestamps") timestamps: String,
-        @Query("units") units: String = "kilometers"): List<IssPositionDto>
+    suspend fun positions(
+        @Query("timestamps") timestamps: String,
+        @Query("units") units: String = "kilometers",
+    ): List<IssPositionDto>
 }
 
 @Serializable
@@ -21,7 +23,7 @@ data class IssPositionDto(
     val longitude: Double,
     val altitude: Double,
     val timestamp: Long,
-    val units: String
+    val units: String,
 ) {
     fun asModel(): IssPosition {
         require(id == 25544 && units == "kilometers") { "Unexpected satellite or units." }

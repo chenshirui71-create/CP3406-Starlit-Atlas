@@ -21,18 +21,17 @@ data class IssUiState(
     val position: IssPosition? = null,
     val loading: Boolean = false,
     val error: String? = null,
-    val choice: LatitudeRegion? = null
+    val choice: LatitudeRegion? = null,
 )
 
 @HiltViewModel
-class IssViewModel @Inject constructor(
-    private val repository: IssRepository,
-    private val saved: SavedStateHandle
-) : ViewModel() {
+class IssViewModel
+@Inject
+constructor(private val repository: IssRepository, private val saved: SavedStateHandle) :
+    ViewModel() {
     private val cached = repository.cachedPosition()
-    private val mutableState = MutableStateFlow(
-        IssUiState(position = cached, choice = restoredChoice(cached))
-    )
+    private val mutableState =
+        MutableStateFlow(IssUiState(position = cached, choice = restoredChoice(cached)))
     val state = mutableState.asStateFlow()
 
     // Opening Home or this screen does not start a request. The learner chooses to connect.
@@ -47,14 +46,16 @@ class IssViewModel @Inject constructor(
                 mutableState.update { it.copy(loading = false) }
                 throw cancelled
             } catch (error: Exception) {
-                val message = when (error) {
-                    is IssCooldownException -> "Please wait five seconds, then retry."
-                    is HttpException -> if (error.code() == 429) {
-                        "The ISS service is busy. Wait a minute, then retry."
-                    } else "The ISS service is unavailable. Please try again later."
-                    is IOException -> "Could not connect. Check your connection and retry."
-                    else -> "The ISS response could not be read. Please try again later."
-                }
+                val message =
+                    when (error) {
+                        is IssCooldownException -> "Please wait five seconds, then retry."
+                        is HttpException ->
+                            if (error.code() == 429) {
+                                "The ISS service is busy. Wait a minute, then retry."
+                            } else "The ISS service is unavailable. Please try again later."
+                        is IOException -> "Could not connect. Check your connection and retry."
+                        else -> "The ISS response could not be read. Please try again later."
+                    }
                 mutableState.update { it.copy(loading = false, error = message) }
             }
         }
@@ -70,7 +71,8 @@ class IssViewModel @Inject constructor(
     }
 
     private fun restoredChoice(sample: IssPosition?): LatitudeRegion? {
-        if (sample == null || saved.get<String>("challengeSnapshot") != sample.snapshotId) return null
+        if (sample == null || saved.get<String>("challengeSnapshot") != sample.snapshotId)
+            return null
         val choice = saved.get<String>("challengeChoice")
         return LatitudeRegion.entries.firstOrNull { it.name == choice }
     }

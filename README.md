@@ -40,18 +40,24 @@ An English-language astronomy learning app for secondary school students, built 
 
 ## Getting started
 
-1. Git → Pull in the existing Android Studio checkout; Sync Now if prompted, then Run.
+1. Clone this repository, then open its root folder in Android Studio (the folder containing `settings.gradle.kts`).
+
+   ```sh
+   git clone https://github.com/chenshirui71-create/CP3406-Starlit-Atlas.git
+   ```
+
+   Sign in with an authorised GitHub account if this repository is private. Let Gradle sync, install any requested Android SDK components, select the `app` run configuration and a device, then click Run.
 2. Android API 26 or newer. Compile/target API 35, Java 17.
 3. NASA APOD uses the current official WordPress JSON feed and defaults to its public `DEMO_KEY`. A personal key is optional: add `nasa.api.key=YOUR_KEY` to git-ignored `local.properties`. Never commit it. Like any client-side API key, a key embedded in an APK can be extracted; this configuration prevents Git publication, not extraction from installed code.
 4. ISS, weather and city search need no API key. Service availability and rate limits can prevent an online load; offline learning remains available.
 5. Approximate location is optional and requested only after Use approximate location. A network-location provider may be unavailable on an emulator; city search is the alternative.
 
-See [Phase 9 walkthrough](docs/PHASE9_START_HERE.md) for entrances and checks.
+See [Phase 9 walkthrough](docs/history/PHASE9_START_HERE.md) for entrances and checks.
 
 ## Architecture and persistence
 
 - Single Activity; Compose, Navigation Compose typed routes, MVVM/Repository, Hilt and lifecycle-aware StateFlow collection.
-- `data/` holds existing learning/settings/weather/ISS layers; `expedition/` groups the additional astronomy activities, repositories, rules, Room entities and screens; `di/` supplies dependencies.
+- `data/` holds existing learning/settings/weather/ISS layers; `expedition/` groups the additional astronomy activities, repository contract and implementation, rules, Room entities and screens; `di/` supplies dependencies.
 - Learning Room database v4 preserves v1→v2→v3 history and adds recognition, badge, daily-stat, favourite, observation-cache and study-time tables through explicit migrations. No destructive fallback is used.
 - Existing quiz attempts/answers and ISS results still save atomically; a history revision prevents old drafts recreating cleared history. Visual recognition uses the same revision and a stable round ID.
 - Daily summaries are derived from completed records; badges retain their first unlock. Confirmed learning-history deletion also removes recognition, badges, daily summaries and study-time records, while keeping bundled content, preferences, favourites and weather data.
@@ -111,4 +117,13 @@ Use a **dedicated test emulator**. The connected tests write practice records an
 
 AI assisted planning, explanations, code/test drafts, refactoring, original procedural artwork/audio and the decorative hero. Record the actual assistance in the separately submitted course declaration; do not describe assisted implementation as independently authored work. The app's educational content and scientific claims still require the student's review and understanding.
 
-Earlier phase documents remain historical checkpoints. Their old pending-feature statements do not describe this current version.
+## Repository guide
+
+- `app/src/main`: production code, bundled content and resources.
+- `app/src/test` / `app/src/androidTest`: JVM and device tests.
+- `docs/ASSET_CREDITS.md` / `docs/licenses`: attribution and font licences.
+- `docs/history`: historical phase walkthroughs; old pending-feature notes are not current limitations.
+- `tools`: reproducible content validation, original audio generation and CI/device checks. See [tool guide](tools/README.md).
+
+Explorer ViewModels depend on an `ExpeditionRepository` interface, expose read-only state flows and do not access Room or HTTP clients. The default repository still coordinates several related explorer features; a future expansion could split weather, media and journal implementations further.
+

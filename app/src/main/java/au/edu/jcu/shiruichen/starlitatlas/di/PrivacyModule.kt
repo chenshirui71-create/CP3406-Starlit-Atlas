@@ -12,7 +12,11 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object PrivacyModule {
-    @Provides @Singleton
-    fun repository(database: AtlasDatabase, cache: SkyCacheDatabase, sky: SkyRepository): PrivacyRepository =
-        RoomPrivacyRepository(database, cache, sky)
+    @Provides
+    @Singleton
+    fun repository(
+        database: AtlasDatabase,
+        cache: SkyCacheDatabase,
+        sky: SkyRepository,
+    ): PrivacyRepository = RoomPrivacyRepository(database, cache, sky)
 }

@@ -9,9 +9,13 @@ import au.edu.jcu.shiruichen.starlitatlas.ui.theme.AtlasGold
 
 /** Existing knowledge-card API, restyled as an engraved Scheme B observation panel. */
 @Composable
-fun ParchmentCard(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun ParchmentCard(
+    title: String,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     AtlasPanel(modifier) {
-        Text(title,style=MaterialTheme.typography.titleLarge,color=AtlasGold)
+        Text(title, style = MaterialTheme.typography.titleLarge, color = AtlasGold)
         content()
     }
 }

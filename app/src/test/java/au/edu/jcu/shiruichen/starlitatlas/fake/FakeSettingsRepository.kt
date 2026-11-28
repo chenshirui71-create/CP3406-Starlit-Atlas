@@ -14,7 +14,8 @@ class FakeSettingsRepository(initial: UserSettings = UserSettings()) : SettingsR
 
     override val settings: Flow<UserSettings> = state
 
-    override suspend fun setCalmMode(enabled: Boolean) = state.update { it.copy(calmMode = enabled) }
+    override suspend fun setCalmMode(enabled: Boolean) =
+        state.update { it.copy(calmMode = enabled) }
 
     override suspend fun setSoundEffects(enabled: Boolean) =
         state.update { it.copy(soundEffects = enabled) }

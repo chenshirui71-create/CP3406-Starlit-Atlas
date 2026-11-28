@@ -9,8 +9,12 @@ interface SettingsRepository {
     val settings: Flow<UserSettings>
 
     suspend fun setCalmMode(enabled: Boolean)
+
     suspend fun setSoundEffects(enabled: Boolean)
+
     suspend fun setAmbientMusic(enabled: Boolean)
+
     suspend fun setVolume(volume: Float)
+
     suspend fun setDifficulty(difficulty: Difficulty)
 }

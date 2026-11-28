@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.Flow
 
 interface PrivacyRepository {
     val counts: Flow<StoredDataCounts>
+
     suspend fun deleteLearningHistory()
+
     suspend fun clearWeatherCache()
 }

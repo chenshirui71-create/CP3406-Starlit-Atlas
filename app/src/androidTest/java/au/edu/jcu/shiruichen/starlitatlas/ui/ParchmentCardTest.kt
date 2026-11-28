@@ -15,16 +15,13 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ParchmentCardTest {
 
-    @get:Rule
-    val composeRule = createComposeRule()
+    @get:Rule val composeRule = createComposeRule()
 
     @Test
     fun cardShowsTitleAndBody() {
         composeRule.setContent {
             StarlitAtlasTheme {
-                ParchmentCard(title = "Orion") {
-                    Text("Look for the three stars of the belt.")
-                }
+                ParchmentCard(title = "Orion") { Text("Look for the three stars of the belt.") }
             }
         }
 

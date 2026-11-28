@@ -16,12 +16,16 @@ import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
 class SkyApiTest {
-    @Test fun `request uses city area UTC timestamps and two forecast days`() = runTest {
+    @Test
+    fun `request uses city area UTC timestamps and two forecast days`() = runTest {
         val server = MockWebServer().apply { start() }
         try {
-            val api = Retrofit.Builder().baseUrl(server.url("/"))
-                .addConverterFactory(Json.asConverterFactory("application/json".toMediaType()))
-                .build().create(SkyApi::class.java)
+            val api =
+                Retrofit.Builder()
+                    .baseUrl(server.url("/"))
+                    .addConverterFactory(Json.asConverterFactory("application/json".toMediaType()))
+                    .build()
+                    .create(SkyApi::class.java)
             server.enqueue(MockResponse().setBody(Json.encodeToString(SkyFixtures.response())))
             val city = SkyCity.SINGAPORE
             val dto = api.forecast(city.latitude, city.longitude, city.zone)
@@ -34,6 +38,8 @@ class SkyApiTest {
             assertEquals("unixtime", url.queryParameter("timeformat"))
             assertEquals("2", url.queryParameter("forecast_days"))
             assertEquals("cloud_cover,precipitation_probability", url.queryParameter("hourly"))
-        } finally { server.shutdown() }
+        } finally {
+            server.shutdown()
+        }
     }
 }

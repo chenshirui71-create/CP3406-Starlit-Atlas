@@ -20,7 +20,7 @@ assert set(Counter((q['topic'], q['difficulty']) for q in questions).values()) =
 print('PASS: JSON integrity, foreign references, options and all six question pools')
 
 sql_source = (root / 'app/src/main/java/au/edu/jcu/shiruichen/starlitatlas/data/local/LearningDao.kt').read_text()
-queries = re.findall(r'@Query\("([^"\n]+)"\)', sql_source)
+queries = re.findall(r'@Query\(\s*"([^"\n]+)"\s*\)', sql_source)
 db = sqlite3.connect(':memory:')
 db.execute('PRAGMA foreign_keys=ON')
 db.executescript('''

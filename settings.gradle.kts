@@ -21,4 +21,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "StarlitAtlas"
+
 include(":app")

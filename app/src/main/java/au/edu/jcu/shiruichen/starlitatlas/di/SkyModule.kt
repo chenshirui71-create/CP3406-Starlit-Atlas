@@ -25,21 +25,39 @@ import retrofit2.converter.kotlinx.serialization.asConverterFactory
 @Module
 @InstallIn(SingletonComponent::class)
 object SkyModule {
-    @Provides @Singleton
+    @Provides
+    @Singleton
     fun skyDatabase(@ApplicationContext context: Context): SkyCacheDatabase =
-        Room.databaseBuilder(context, SkyCacheDatabase::class.java, "starlit_weather_cache.db").build()
+        Room.databaseBuilder(context, SkyCacheDatabase::class.java, "starlit_weather_cache.db")
+            .build()
 
-    @Provides @Singleton
-    fun skyApi(): SkyApi = Retrofit.Builder()
-        .baseUrl("https://api.open-meteo.com/")
-        .client(OkHttpClient.Builder().connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(10, TimeUnit.SECONDS).callTimeout(15, TimeUnit.SECONDS)
-            .retryOnConnectionFailure(false).build())
-        .addConverterFactory(Json { ignoreUnknownKeys = true }.asConverterFactory("application/json".toMediaType()))
-        .build().create(SkyApi::class.java)
+    @Provides
+    @Singleton
+    fun skyApi(): SkyApi =
+        Retrofit.Builder()
+            .baseUrl("https://api.open-meteo.com/")
+            .client(
+                OkHttpClient.Builder()
+                    .connectTimeout(10, TimeUnit.SECONDS)
+                    .readTimeout(10, TimeUnit.SECONDS)
+                    .callTimeout(15, TimeUnit.SECONDS)
+                    .retryOnConnectionFailure(false)
+                    .build()
+            )
+            .addConverterFactory(
+                Json { ignoreUnknownKeys = true }
+                    .asConverterFactory("application/json".toMediaType())
+            )
+            .build()
+            .create(SkyApi::class.java)
 
-    @Provides @Singleton
+    @Provides
+    @Singleton
     fun skyRepository(api: SkyApi, database: SkyCacheDatabase): SkyRepository =
-        CachedSkyRepository(api, database.cacheDao(), WallClock { System.currentTimeMillis() },
-            MonotonicClock { SystemClock.elapsedRealtime() })
+        CachedSkyRepository(
+            api,
+            database.cacheDao(),
+            WallClock { System.currentTimeMillis() },
+            MonotonicClock { SystemClock.elapsedRealtime() },
+        )
 }

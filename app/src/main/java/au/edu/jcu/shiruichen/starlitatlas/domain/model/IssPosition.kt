@@ -8,7 +8,7 @@ data class IssPosition(
     val latitude: Double,
     val longitude: Double,
     val altitudeKm: Double,
-    val timestampSeconds: Long
+    val timestampSeconds: Long,
 ) {
     init {
         require(latitude.isFinite() && latitude in -90.0..90.0)
@@ -17,13 +17,14 @@ data class IssPosition(
         require(timestampSeconds in 1..253402300799L)
     }
 
-    val snapshotId: String get() = "$timestampSeconds:$latitude:$longitude"
+    val snapshotId: String
+        get() = "$timestampSeconds:$latitude:$longitude"
 }
 
 enum class LatitudeRegion(val label: String) {
     NORTH("North of the equator"),
     SOUTH("South of the equator"),
-    EQUATOR("On the equator")
+    EQUATOR("On the equator"),
 }
 
 object IssCoordinates {
@@ -38,6 +39,5 @@ object IssCoordinates {
 
     /** Equirectangular grid coordinates, not a terrain map or orbit prediction. */
     fun gridPoint(position: IssPosition): Pair<Float, Float> =
-        ((position.longitude + 180) / 360).toFloat() to
-            ((90 - position.latitude) / 180).toFloat()
+        ((position.longitude + 180) / 360).toFloat() to ((90 - position.latitude) / 180).toFloat()
 }

@@ -10,8 +10,11 @@ import au.edu.jcu.shiruichen.starlitatlas.domain.model.*
 import java.util.UUID
 import kotlinx.coroutines.flow.map
 
-class RoomPredictionRepository(private val api: IssApi, private val database: AtlasDatabase,
-    private val clock: WallClock) : PredictionRepository {
+class RoomPredictionRepository(
+    private val api: IssApi,
+    private val database: AtlasDatabase,
+    private val clock: WallClock,
+) : PredictionRepository {
     private val dao = database.predictionDao()
 
     override suspend fun prepare(): PredictionRound {
@@ -23,16 +26,36 @@ class RoomPredictionRepository(private val api: IssApi, private val database: At
             "Missing or mismatched ISS sample times."
         }
         val indexed = samples.associateBy { it.timestampSeconds }
-        return PredictionRound(UUID.randomUUID().toString(), indexed.getValue(times[0]),
-            indexed.getValue(times[1]), indexed.getValue(times[2]), revision)
+        return PredictionRound(
+            UUID.randomUUID().toString(),
+            indexed.getValue(times[0]),
+            indexed.getValue(times[1]),
+            indexed.getValue(times[2]),
+            revision,
+        )
     }
 
     override suspend fun save(round: PredictionRound, guess: GeoGuess): PredictionAttempt {
-        val error = PredictionScoring.errorKm(guess, GeoGuess(round.target.latitude, round.target.longitude))
-        val record = PredictionEntity(round.id, clock.millis(), round.current.timestampSeconds,
-            round.target.timestampSeconds, round.current.latitude, round.current.longitude,
-            guess.latitude, guess.longitude, round.target.latitude, round.target.longitude,
-            error, PredictionScoring.points(error))
+        val error =
+            PredictionScoring.errorKm(
+                guess,
+                GeoGuess(round.target.latitude, round.target.longitude),
+            )
+        val record =
+            PredictionEntity(
+                round.id,
+                clock.millis(),
+                round.current.timestampSeconds,
+                round.target.timestampSeconds,
+                round.current.latitude,
+                round.current.longitude,
+                guess.latitude,
+                guess.longitude,
+                round.target.latitude,
+                round.target.longitude,
+                error,
+                PredictionScoring.points(error),
+            )
         return database.withTransaction {
             if (currentHistoryRevision() != round.historyRevision) throw HistoryClearedException()
             dao.insert(record)
@@ -41,7 +64,10 @@ class RoomPredictionRepository(private val api: IssApi, private val database: At
     }
 
     override suspend fun find(id: String) = dao.find(id)?.asModel()
-    override suspend fun currentHistoryRevision(): Long = database.historyAdminDao().generation() ?: 0
+
+    override suspend fun currentHistoryRevision(): Long =
+        database.historyAdminDao().generation() ?: 0
+
     override val summary = dao.summary()
     override val recent = dao.recent().map { rows -> rows.map { it.asModel() } }
 }

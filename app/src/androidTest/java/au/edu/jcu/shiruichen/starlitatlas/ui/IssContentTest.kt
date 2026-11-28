@@ -20,25 +20,36 @@ import org.junit.Test
 class IssContentTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun readingCoordinatesShowsFeedbackAndLocksChoice() {
+    @Test
+    fun readingCoordinatesShowsFeedbackAndLocksChoice() {
         var state by mutableStateOf(IssUiState(position = IssPosition(-24.5, 17.6, 408.0, 100)))
         compose.setContent {
-            StarlitAtlasTheme {
-                IssContent(state, {}, { state = state.copy(choice = it) }, {})
-            }
+            StarlitAtlasTheme { IssContent(state, {}, { state = state.copy(choice = it) }, {}) }
         }
         compose.onNodeWithText("South of the equator").performScrollTo().performClick()
-        compose.onNodeWithText("Correct! South of the equator.").performScrollTo().assertIsDisplayed()
+        compose
+            .onNodeWithText("Correct! South of the equator.")
+            .performScrollTo()
+            .assertIsDisplayed()
         compose.onNodeWithText("North of the equator").assertIsNotEnabled()
     }
 
-    @Test fun connectionFailureLeavesRetryAvailable() {
+    @Test
+    fun connectionFailureLeavesRetryAvailable() {
         compose.setContent {
             StarlitAtlasTheme {
-                IssContent(IssUiState(error = "Could not connect. Check your connection and retry."), {}, {}, {})
+                IssContent(
+                    IssUiState(error = "Could not connect. Check your connection and retry."),
+                    {},
+                    {},
+                    {},
+                )
             }
         }
-        compose.onNodeWithText("Could not connect. Check your connection and retry.").performScrollTo().assertIsDisplayed()
+        compose
+            .onNodeWithText("Could not connect. Check your connection and retry.")
+            .performScrollTo()
+            .assertIsDisplayed()
         compose.onNodeWithText("Get ISS position").assertIsEnabled()
     }
 }

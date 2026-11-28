@@ -8,10 +8,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /** No background polling. Successful snapshots are reused for 30 seconds in memory only. */
-class NetworkIssRepository(
-    private val api: IssApi,
-    private val clock: MonotonicClock
-) : IssRepository {
+class NetworkIssRepository(private val api: IssApi, private val clock: MonotonicClock) :
+    IssRepository {
     private val mutex = Mutex()
     @Volatile private var cached: IssPosition? = null
     private var fetchedAt: Long? = null
@@ -19,24 +17,25 @@ class NetworkIssRepository(
 
     override fun cachedPosition(): IssPosition? = cached
 
-    override suspend fun fetchPosition(): IssPosition = mutex.withLock {
-        val now = clock.millis()
-        val sample = cached
-        val previousFetch = fetchedAt
-        if (sample != null && previousFetch != null && now - previousFetch < CACHE_MS) {
-            return@withLock sample
+    override suspend fun fetchPosition(): IssPosition =
+        mutex.withLock {
+            val now = clock.millis()
+            val sample = cached
+            val previousFetch = fetchedAt
+            if (sample != null && previousFetch != null && now - previousFetch < CACHE_MS) {
+                return@withLock sample
+            }
+            val previousRequest = requestedAt
+            if (previousRequest != null && now - previousRequest < RETRY_MS) {
+                throw IssCooldownException()
+            }
+            requestedAt = now
+            val position = api.position().asModel()
+            // A failed response never replaces a previously valid sample.
+            cached = position
+            fetchedAt = clock.millis()
+            position
         }
-        val previousRequest = requestedAt
-        if (previousRequest != null && now - previousRequest < RETRY_MS) {
-            throw IssCooldownException()
-        }
-        requestedAt = now
-        val position = api.position().asModel()
-        // A failed response never replaces a previously valid sample.
-        cached = position
-        fetchedAt = clock.millis()
-        position
-    }
 
     companion object {
         const val CACHE_MS = 30_000L

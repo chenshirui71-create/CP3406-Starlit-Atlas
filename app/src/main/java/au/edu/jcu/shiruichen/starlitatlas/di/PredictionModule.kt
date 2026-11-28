@@ -14,7 +14,8 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object PredictionModule {
-    @Provides @Singleton
+    @Provides
+    @Singleton
     fun repository(api: IssApi, database: AtlasDatabase): PredictionRepository =
         RoomPredictionRepository(api, database, WallClock { System.currentTimeMillis() })
 }

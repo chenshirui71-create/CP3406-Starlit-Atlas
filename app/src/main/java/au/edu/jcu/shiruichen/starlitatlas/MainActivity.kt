@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
         // The app is always dark, so system bars use light icons over the starfield.
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
-            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         setContent { AtlasApp() }
     }

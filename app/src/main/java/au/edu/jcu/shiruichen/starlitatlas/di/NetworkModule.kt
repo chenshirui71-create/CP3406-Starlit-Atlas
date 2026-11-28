@@ -1,9 +1,9 @@
 package au.edu.jcu.shiruichen.starlitatlas.di
 
 import android.os.SystemClock
-import au.edu.jcu.shiruichen.starlitatlas.data.remote.RateLimitedIssApi
 import au.edu.jcu.shiruichen.starlitatlas.data.remote.IssApi
 import au.edu.jcu.shiruichen.starlitatlas.data.remote.NetworkIssRepository
+import au.edu.jcu.shiruichen.starlitatlas.data.remote.RateLimitedIssApi
 import au.edu.jcu.shiruichen.starlitatlas.data.repository.IssRepository
 import au.edu.jcu.shiruichen.starlitatlas.data.repository.MonotonicClock
 import dagger.Module
@@ -25,19 +25,23 @@ object NetworkModule {
     @Singleton
     fun provideIssApi(): IssApi {
         // No body logging, advertising identifiers, user coordinates or device IDs.
-        val client = OkHttpClient.Builder()
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(10, TimeUnit.SECONDS)
-            .callTimeout(15, TimeUnit.SECONDS)
-            .retryOnConnectionFailure(false)
-            .build()
-        val raw = Retrofit.Builder()
-            .baseUrl("https://api.wheretheiss.at/v1/")
-            .client(client)
-            .addConverterFactory(Json { ignoreUnknownKeys = true }
-                .asConverterFactory("application/json".toMediaType()))
-            .build()
-            .create(IssApi::class.java)
+        val client =
+            OkHttpClient.Builder()
+                .connectTimeout(10, TimeUnit.SECONDS)
+                .readTimeout(10, TimeUnit.SECONDS)
+                .callTimeout(15, TimeUnit.SECONDS)
+                .retryOnConnectionFailure(false)
+                .build()
+        val raw =
+            Retrofit.Builder()
+                .baseUrl("https://api.wheretheiss.at/v1/")
+                .client(client)
+                .addConverterFactory(
+                    Json { ignoreUnknownKeys = true }
+                        .asConverterFactory("application/json".toMediaType())
+                )
+                .build()
+                .create(IssApi::class.java)
         return RateLimitedIssApi(raw, MonotonicClock { SystemClock.elapsedRealtime() })
     }
 

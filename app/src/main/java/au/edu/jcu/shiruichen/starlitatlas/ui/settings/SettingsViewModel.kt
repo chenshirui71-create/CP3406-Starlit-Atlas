@@ -14,15 +14,15 @@ import kotlinx.coroutines.launch
 
 /** Exposes user preferences to the UI and forwards changes to the repository. */
 @HiltViewModel
-class SettingsViewModel @Inject constructor(
-    private val repository: SettingsRepository
-) : ViewModel() {
+class SettingsViewModel @Inject constructor(private val repository: SettingsRepository) :
+    ViewModel() {
 
-    val settings: StateFlow<UserSettings> = repository.settings.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000),
-        initialValue = UserSettings()
-    )
+    val settings: StateFlow<UserSettings> =
+        repository.settings.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000),
+            initialValue = UserSettings(),
+        )
 
     fun setCalmMode(enabled: Boolean) {
         viewModelScope.launch { repository.setCalmMode(enabled) }

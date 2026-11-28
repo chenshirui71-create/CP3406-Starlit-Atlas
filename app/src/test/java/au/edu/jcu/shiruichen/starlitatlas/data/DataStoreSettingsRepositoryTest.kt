@@ -16,14 +16,14 @@ import org.junit.rules.TemporaryFolder
 /** Runs the real repository against a real DataStore file in a temporary folder. */
 class DataStoreSettingsRepositoryTest {
 
-    @get:Rule
-    val temporaryFolder = TemporaryFolder()
+    @get:Rule val temporaryFolder = TemporaryFolder()
 
     @Test
     fun `an empty store returns the default settings`() = runTest {
-        val dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope) {
-            temporaryFolder.newFile("empty.preferences_pb")
-        }
+        val dataStore =
+            PreferenceDataStoreFactory.create(scope = backgroundScope) {
+                temporaryFolder.newFile("empty.preferences_pb")
+            }
         val repository = DataStoreSettingsRepository(dataStore)
 
         assertEquals(UserSettings(), repository.settings.first())
@@ -31,9 +31,10 @@ class DataStoreSettingsRepositoryTest {
 
     @Test
     fun `saved values are read back`() = runTest {
-        val dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope) {
-            temporaryFolder.newFile("saved.preferences_pb")
-        }
+        val dataStore =
+            PreferenceDataStoreFactory.create(scope = backgroundScope) {
+                temporaryFolder.newFile("saved.preferences_pb")
+            }
         val repository = DataStoreSettingsRepository(dataStore)
 
         repository.setCalmMode(true)
@@ -42,21 +43,23 @@ class DataStoreSettingsRepositoryTest {
         repository.setVolume(0.25f)
         repository.setDifficulty(Difficulty.EASY)
 
-        val expected = UserSettings(
-            calmMode = true,
-            soundEffects = false,
-            ambientMusic = true,
-            volume = 0.25f,
-            difficulty = Difficulty.EASY
-        )
+        val expected =
+            UserSettings(
+                calmMode = true,
+                soundEffects = false,
+                ambientMusic = true,
+                volume = 0.25f,
+                difficulty = Difficulty.EASY,
+            )
         assertEquals(expected, repository.settings.first())
     }
 
     @Test
     fun `an unrecognised stored difficulty falls back to medium`() = runTest {
-        val dataStore = PreferenceDataStoreFactory.create(scope = backgroundScope) {
-            temporaryFolder.newFile("corrupt.preferences_pb")
-        }
+        val dataStore =
+            PreferenceDataStoreFactory.create(scope = backgroundScope) {
+                temporaryFolder.newFile("corrupt.preferences_pb")
+            }
         dataStore.edit { it[stringPreferencesKey("difficulty")] = "IMPOSSIBLE" }
         val repository = DataStoreSettingsRepository(dataStore)
 

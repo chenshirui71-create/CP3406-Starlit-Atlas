@@ -12,15 +12,27 @@ import org.junit.Test
 
 class PredictionContentTest {
     @get:Rule val compose = createComposeRule()
-    private val round = PredictionRound("one", IssPosition(0.0, 0.0, 408.0, 1000),
-        IssPosition(10.0, 20.0, 408.0, 1600), IssPosition(20.0, 40.0, 408.0, 2200))
+    private val round =
+        PredictionRound(
+            "one",
+            IssPosition(0.0, 0.0, 408.0, 1000),
+            IssPosition(10.0, 20.0, 408.0, 1600),
+            IssPosition(20.0, 40.0, 408.0, 2200),
+        )
 
-    @Test fun manualCoordinateEntryEnablesSubmissionWithoutTouchingTheGrid() {
+    @Test
+    fun manualCoordinateEntryEnablesSubmissionWithoutTouchingTheGrid() {
         var state by mutableStateOf(PredictionUiState(round = round))
         var submissions = 0
         compose.setContent {
             StarlitAtlasTheme {
-                PredictionContent(state, {}, { lat, lon -> state = state.copy(guess = GeoGuess(lat, lon)) }, { submissions++ }, {})
+                PredictionContent(
+                    state,
+                    {},
+                    { lat, lon -> state = state.copy(guess = GeoGuess(lat, lon)) },
+                    { submissions++ },
+                    {},
+                )
             }
         }
         compose.onNodeWithText("Check and save").performScrollTo().assertIsNotEnabled()
